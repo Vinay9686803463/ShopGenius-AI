@@ -1,122 +1,57 @@
-import { useState } from 'react'
-import heroImg from './assets/hero.png'
-import reactLogo from './assets/react.svg'
-import viteLogo from './assets/vite.svg'
+import { useMemo, useState } from 'react'
+import { ArrowRight, BarChart3, Check, ChevronDown, Heart, LayoutDashboard, Menu, Search, ShoppingBag, SlidersHorizontal, Sparkles, X } from 'lucide-react'
+import products from './data/products'
+import Navbar from './components/Navbar'
+import ProductCard from './components/ProductCard'
+import Sidebar from './components/Sidebar'
+import AIChatbot from './components/AIChatbot'
 import './App.css'
 
+const money = (amount) => new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR', minimumFractionDigits: 2 }).format(amount)
+
+function Admin({ onBack }) {
+  const metrics = [['Gross sales', '₹2,48,900', '+12.8%'], ['Orders', '184', '+8.2%'], ['Avg. order value', '₹1,352', '+4.1%'], ['Returning customers', '32.4%', '+2.6%']]
+  const bars = [36, 54, 45, 69, 58, 83, 67, 91, 74, 100, 79, 88]
+  return <div className="admin-shell"><aside className="admin-sidebar"><div className="admin-brand"><span className="brand-mark"><Sparkles size={17}/></span> ShopGenius<span className="admin-pill">DEMO</span></div><div className="admin-label">WORKSPACE</div>{[['Overview', LayoutDashboard], ['Sales', BarChart3], ['Orders', ShoppingBag], ['Products', ShoppingBag], ['Inventory', SlidersHorizontal]].map(([label, Icon], i) => <button className={`admin-link ${i === 0 ? 'active' : ''}`} key={label}><Icon size={17}/>{label}</button>)}<div className="admin-bottom"><span className="avatar">SG</span><span>Store admin<small>Demo workspace</small></span></div></aside><main className="admin-main"><header className="admin-top"><div><p className="eyebrow">FRIDAY, 27 NOVEMBER 2026</p><h1>Good morning, Admin <span>✦</span></h1></div><button className="admin-back" onClick={onBack}>← Back to storefront</button></header><div className="demo-banner"><span className="demo-dot"/> Demo dashboard · Metrics below are illustrative and are not connected to a live store</div><section className="metric-grid">{metrics.map(([label, value, delta]) => <article className="metric-card" key={label}><div>{label}<span className="metric-menu">···</span></div><strong>{value}</strong><small><b>{delta}</b> vs. last month</small></article>)}</section><section className="admin-columns"><article className="panel sales-panel"><div className="panel-head"><div><h2>Sales overview</h2><p>Revenue performance over time</p></div><button className="select-btn">Last 12 months <ChevronDown size={14}/></button></div><div className="chart-total">₹2,48,900 <span>+12.8%</span></div><div className="chart-bars">{bars.map((height, i) => <div key={i} className="bar-wrap"><span className={i === 9 ? 'bar selected' : 'bar'} style={{ height: `${height}%` }}/><small>{['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][i]}</small></div>)}</div></article><article className="panel channels-panel"><div className="panel-head"><div><h2>Sales by channel</h2><p>Where customers shop</p></div></div><div className="channel-ring"><div><strong>184</strong><small>orders</small></div></div><div className="channel-legend"><span><i className="legend-dot orange"/>Online store <b>68%</b></span><span><i className="legend-dot blue"/>Social <b>21%</b></span><span><i className="legend-dot gray"/>Other <b>11%</b></span></div></article></section><section className="panel inventory-panel"><div className="panel-head"><div><h2>Inventory overview</h2><p>Demo catalogue stock status</p></div><button className="select-btn">View inventory <ArrowRight size={14}/></button></div><div className="inventory-table"><div className="table-row table-heading"><span>PRODUCT</span><span>SKU</span><span>STOCK</span><span>STATUS</span></div>{products.slice(0,4).map((p, i) => <div className="table-row" key={p.id}><span className="table-product"><i className={`mini-product mini-${i}`}/>{p.name}</span><span>SG-{String(p.id).padStart(4,'0')}</span><span>{[24, 8, 0, 17][i]} units</span><span><em className={`stock-badge ${i === 2 ? 'out' : i === 1 ? 'low' : ''}`}>{i === 2 ? 'Out of stock' : i === 1 ? 'Low stock' : 'In stock'}</em></span></div>)}</div></section></main></div>
+}
+
 function App() {
-  const [count, setCount] = useState(0)
-
-  return (
-    <>
-      <section id="center">
-        <div className="hero">
-          <img src={heroImg} className="base" width="170" height="179" alt="" />
-          <img src={reactLogo} className="framework" alt="React logo" />
-          <img src={viteLogo} className="vite" alt="Vite logo" />
-        </div>
-        <div>
-          <h1>Get started</h1>
-          <p>
-            Edit <code>src/App.jsx</code> and save to test <code>HMR</code>
-          </p>
-        </div>
-        <button
-          type="button"
-          className="counter"
-          onClick={() => setCount((count) => count + 1)}
-        >
-          Count is {count}
-        </button>
-      </section>
-
-      <div className="ticks"></div>
-
-      <section id="next-steps">
-        <div id="docs">
-          <svg className="icon" role="presentation" aria-hidden="true">
-            <use href="/icons.svg#documentation-icon"></use>
-          </svg>
-          <h2>Documentation</h2>
-          <p>Your questions, answered</p>
-          <ul>
-            <li>
-              <a href="https://vite.dev/" target="_blank">
-                <img className="logo" src={viteLogo} alt="" />
-                Explore Vite
-              </a>
-            </li>
-            <li>
-              <a href="https://react.dev/" target="_blank">
-                <img className="button-icon" src={reactLogo} alt="" />
-                Learn more
-              </a>
-            </li>
-          </ul>
-        </div>
-        <div id="social">
-          <svg className="icon" role="presentation" aria-hidden="true">
-            <use href="/icons.svg#social-icon"></use>
-          </svg>
-          <h2>Connect with us</h2>
-          <p>Join the Vite community</p>
-          <ul>
-            <li>
-              <a href="https://github.com/vitejs/vite" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#github-icon"></use>
-                </svg>
-                GitHub
-              </a>
-            </li>
-            <li>
-              <a href="https://chat.vite.dev/" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#discord-icon"></use>
-                </svg>
-                Discord
-              </a>
-            </li>
-            <li>
-              <a href="https://x.com/vite_js" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#x-icon"></use>
-                </svg>
-                X.com
-              </a>
-            </li>
-            <li>
-              <a href="https://bsky.app/profile/vite.dev" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#bluesky-icon"></use>
-                </svg>
-                Bluesky
-              </a>
-            </li>
-          </ul>
-        </div>
-      </section>
-
-      <div className="ticks"></div>
-      <section id="spacer"></section>
-    </>
-  )
+  const [query, setQuery] = useState('')
+  const [category, setCategory] = useState('All products')
+  const [sort, setSort] = useState('Featured')
+  const [maxPrice, setMaxPrice] = useState(10000)
+  const [wishlist, setWishlist] = useState([])
+  const [cart, setCart] = useState([])
+  const [showCart, setShowCart] = useState(false)
+  const [admin, setAdmin] = useState(false)
+  const [mobileFilters, setMobileFilters] = useState(false)
+  const [activeProduct, setActiveProduct] = useState(null)
+  const [toast, setToast] = useState('')
+  const visible = useMemo(() => {
+    let list = products.filter((p) => (category === 'All products' || p.category === category) && p.price <= maxPrice && `${p.name} ${p.category}`.toLowerCase().includes(query.toLowerCase()))
+    if (sort === 'Price: low to high') list = [...list].sort((a,b) => a.price-b.price)
+    if (sort === 'Price: high to low') list = [...list].sort((a,b) => b.price-a.price)
+    if (sort === 'Top rated') list = [...list].sort((a,b) => b.rating-a.rating)
+    return list
+  }, [category, maxPrice, query, sort])
+  const add = (product) => { setCart((old) => old.some((item) => item.id === product.id) ? old.map((item) => item.id === product.id ? {...item, qty: item.qty + 1} : item) : [...old, {...product, qty: 1}]); setToast(`${product.name} added to bag`); setTimeout(() => setToast(''), 2200) }
+  if (admin) return <Admin onBack={() => setAdmin(false)} />
+  return <div className="app-shell">
+    <div className="announcement">A little something for your next find — <b>free delivery over ₹1,999</b><span>✦</span></div>
+    <Navbar query={query} setQuery={setQuery} cartCount={cart.reduce((sum, item) => sum + item.qty, 0)} onCart={() => setShowCart(true)} onAdmin={() => setAdmin(true)} />
+    <main>
+      <section className="hero-banner"><div className="hero-copy"><span className="hero-kicker"><Sparkles size={13}/> THE EVERYDAY EDIT</span><h1>Good things.<br/><em>Great finds.</em></h1><p>Thoughtful picks for the way you live, work and play.</p><button className="hero-cta" onClick={() => document.getElementById('catalogue')?.scrollIntoView({behavior:'smooth'})}>Explore the collection <ArrowRight size={16}/></button><div className="hero-note">CURATED FOR YOU <span>·</span> NEW SEASON, NEW ENERGY</div></div><div className="hero-art" aria-label="Abstract product showcase"><div className="art-orbit orbit-one"/><div className="art-orbit orbit-two"/><div className="art-sun"/><div className="art-product art-bag"><span>G</span></div><div className="art-product art-sphere"/><div className="art-product art-box"/><div className="art-caption">THE THOUGHTFUL<br/>THINGS EDIT</div><div className="art-sticker">MADE FOR<br/>YOUR EVERYDAY</div></div><div className="hero-index">01 <span>/ 03</span></div></section>
+      <div className="trust-row"><span><i>✳</i> Curated with care</span><span><i>↗</i> Free delivery over ₹1,999</span><span><i>♡</i> Easy 7-day returns</span><span className="trust-rating">★★★★★ <b>4.8/5 happy shoppers</b></span></div>
+      <section className="collection-intro" id="catalogue"><div><p className="eyebrow">YOUR NEXT FAVOURITE IS HERE</p><h2>Find your <em>good thing.</em></h2></div><p>Useful, lovely, and made to be used. Browse all the little things that make a day better.</p></section>
+      <div className="catalogue-layout"><aside className={`filters ${mobileFilters ? 'filters-open' : ''}`}><div className="filter-head"><b>Filters</b><button onClick={() => {setCategory('All products'); setMaxPrice(10000); setQuery('')}}>Clear all</button><button className="filter-close" onClick={() => setMobileFilters(false)}><X size={17}/></button></div><Sidebar category={category} setCategory={setCategory} maxPrice={maxPrice} setMaxPrice={setMaxPrice}/></aside><section className="catalogue"><div className="catalogue-toolbar"><div><button className="mobile-filter-btn" onClick={() => setMobileFilters(true)}><SlidersHorizontal size={15}/> Filters</button><span className="result-count">Showing <b>{visible.length}</b> products</span></div><label>Sort by <select value={sort} onChange={(e) => setSort(e.target.value)}><option>Featured</option><option>Top rated</option><option>Price: low to high</option><option>Price: high to low</option></select><ChevronDown size={14}/></label></div>{visible.length ? <div className="product-grid">{visible.map((product, i) => <ProductCard key={product.id} product={product} index={i} wished={wishlist.includes(product.id)} onWishlist={() => setWishlist((old) => old.includes(product.id) ? old.filter((id) => id !== product.id) : [...old, product.id])} onAdd={() => add(product)} onOpen={() => setActiveProduct(product)}/>)}</div> : <div className="empty-results"><Search size={24}/><h3>No finds just yet</h3><p>Try another search or clear some filters.</p><button onClick={() => {setQuery(''); setCategory('All products'); setMaxPrice(10000)}}>Clear filters</button></div>}<div className="catalogue-bottom">You’re all caught up <span>✦</span></div></section></div>
+      <section className="concierge-promo"><div className="promo-icon"><Sparkles size={22}/></div><div><p className="eyebrow">A LITTLE HELP, A LOT OF GOOD IDEAS</p><h2>Meet your shopping <em>sidekick.</em></h2><p>Tell us what you’re looking for. We’ll help you find the right thing.</p></div><button onClick={() => window.dispatchEvent(new Event('open-shopgenius-chat'))}>Ask the concierge <ArrowRight size={16}/></button><div className="promo-orb"/></section>
+    </main>
+    <footer className="footer"><div className="footer-brand"><span className="brand-mark"><Sparkles size={17}/></span> ShopGenius<span>AI</span><p>Thoughtful finds for everyday life.</p></div><div><b>EXPLORE</b><a href="#catalogue">Shop all</a><a href="#catalogue">New arrivals</a><a href="#catalogue">Our story</a></div><div><b>NEED A HAND?</b><a href="#">Shipping & returns</a><a href="#">Contact us</a><a href="#">FAQs</a></div><div className="newsletter"><b>GOOD THINGS, IN YOUR INBOX</b><p>New finds, little joys, no noise.</p><form onSubmit={(e) => {e.preventDefault(); setToast('You’re on the list — see you soon!'); setTimeout(() => setToast(''), 2500)}}><input type="email" placeholder="Your email address" required/><button aria-label="Subscribe"><ArrowRight size={16}/></button></form></div><div className="footer-legal">© 2026 ShopGenius AI · Demo storefront · All prices in INR <span>Made for the everyday <i>✳</i></span></div></footer>
+    <AIChatbot onAddToCart={add}/>
+    {showCart && <div className="overlay" onClick={() => setShowCart(false)}><aside className="cart-drawer" onClick={(e) => e.stopPropagation()}><div className="drawer-head"><div><span className="eyebrow">YOUR GOOD FINDS</span><h2>Your bag <small>({cart.reduce((sum,item) => sum+item.qty,0)})</small></h2></div><button onClick={() => setShowCart(false)}><X size={20}/></button></div>{cart.length ? <><div className="cart-items">{cart.map((item,i) => <div className="cart-item" key={item.id}><div className={`cart-thumb product-visual visual-${i % 6}`}><span>{['◉','◒','⌚','▱','◉','◌'][i%6]}</span></div><div className="cart-info"><b>{item.name}</b><small>{item.category}</small><div className="cart-qty"><button onClick={() => setCart((old) => old.map((p) => p.id === item.id ? {...p, qty: Math.max(1,p.qty-1)} : p))}>−</button><span>{item.qty}</span><button onClick={() => setCart((old) => old.map((p) => p.id === item.id ? {...p, qty: p.qty+1} : p))}>+</button></div></div><strong>{money(item.price * item.qty)}</strong><button className="remove-item" onClick={() => setCart((old) => old.filter((p) => p.id !== item.id))}>Remove</button></div>)}</div><div className="cart-summary"><p><span>Subtotal</span><b>{money(cart.reduce((sum,item) => sum+item.price*item.qty,0))}</b></p><small>Shipping and taxes calculated at checkout.</small><button className="checkout-btn" onClick={() => {setToast('Checkout is ready when payments are configured.'); setTimeout(() => setToast(''), 2500)}}>Continue to checkout <ArrowRight size={16}/></button></div></> : <div className="cart-empty"><ShoppingBag size={30}/><h3>Your bag is taking a little break</h3><p>Let’s find something lovely to bring home.</p><button onClick={() => setShowCart(false)}>Browse the collection</button></div>}</aside></div>}
+    {activeProduct && <div className="overlay" onClick={() => setActiveProduct(null)}><section className="product-modal" onClick={(e) => e.stopPropagation()}><button className="modal-close" onClick={() => setActiveProduct(null)}><X size={19}/></button><div className={`modal-visual product-visual visual-${products.indexOf(activeProduct)%6}`}><span>{['◉','◒','⌚','▱','◉','◌'][products.indexOf(activeProduct)%6]}</span></div><div className="modal-info"><p className="eyebrow">{activeProduct.category.toUpperCase()} · A GOOD FIND</p><h2>{activeProduct.name}</h2><div className="rating-line">★★★★★ <span>{activeProduct.rating} ({activeProduct.reviews} reviews)</span></div><div className="modal-price">{money(activeProduct.price)} <del>{money(activeProduct.originalPrice)}</del></div><p className="modal-desc">A thoughtful everyday essential, picked for its lovely design and the little details that make all the difference.</p><div className="availability"><Check size={15}/> In stock and ready to find a new home</div><button className="checkout-btn" onClick={() => {add(activeProduct); setActiveProduct(null)}}>Add to bag <ShoppingBag size={16}/></button><p className="modal-note">Free delivery on orders over ₹1,999 · Easy 7-day returns</p></div></section></div>}
+    {toast && <div className="toast"><Check size={16}/>{toast}</div>}
+  </div>
 }
 
 export default App

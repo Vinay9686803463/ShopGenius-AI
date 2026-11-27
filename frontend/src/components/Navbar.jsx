@@ -1,0 +1,5 @@
+import { Search, ShoppingBag, Sparkles, UserRound, Heart } from 'lucide-react'
+
+export default function Navbar({ query, setQuery, cartCount, onCart, onAdmin }) {
+  return <header className="navbar"><a href="#top" className="brand"><span className="brand-mark"><Sparkles size={17}/></span><span>shopgenius<span className="brand-ai">ai</span><small>GOOD FINDS, MADE SIMPLE</small></span></a><nav className="nav-links"><a href="#catalogue">Shop all</a><a href="#catalogue">New arrivals</a><a href="#catalogue">The everyday edit</a></nav><label className="nav-search"><Search size={17}/><input placeholder="What are you looking for?" value={query} onChange={(e) => setQuery(e.target.value)}/><kbd>⌘ K</kbd></label><div className="nav-actions"><button aria-label="Wishlist" className="icon-action"><Heart size={19}/></button><button aria-label="Account" className="icon-action account-action"><UserRound size={19}/></button><button aria-label="Shopping bag" className="bag-action" onClick={onCart}><ShoppingBag size={19}/><span>Bag</span><i>{cartCount}</i></button></div><button className="admin-shortcut" onClick={onAdmin}>Admin <span>↗</span></button></header>
+}
