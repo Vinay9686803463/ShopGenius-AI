@@ -1,5 +1,5 @@
-import { useMemo, useState } from 'react'
-import { ArrowRight, BarChart3, Check, ChevronDown, Heart, LayoutDashboard, Menu, Search, ShoppingBag, SlidersHorizontal, Sparkles, X } from 'lucide-react'
+import { useEffect, useMemo, useState } from 'react'
+import { ArrowRight, BarChart3, Check, ChevronDown, LayoutDashboard, Search, ShoppingBag, SlidersHorizontal, Sparkles, X } from 'lucide-react'
 import products from './data/products'
 import Navbar from './components/Navbar'
 import ProductCard from './components/ProductCard'
@@ -20,13 +20,15 @@ function App() {
   const [category, setCategory] = useState('All products')
   const [sort, setSort] = useState('Featured')
   const [maxPrice, setMaxPrice] = useState(10000)
-  const [wishlist, setWishlist] = useState([])
-  const [cart, setCart] = useState([])
+  const [wishlist, setWishlist] = useState(() => { try { return JSON.parse(localStorage.getItem('shopgenius-wishlist') || '[]') } catch { return [] } })
+  const [cart, setCart] = useState(() => { try { return JSON.parse(localStorage.getItem('shopgenius-cart') || '[]') } catch { return [] } })
   const [showCart, setShowCart] = useState(false)
   const [admin, setAdmin] = useState(false)
   const [mobileFilters, setMobileFilters] = useState(false)
   const [activeProduct, setActiveProduct] = useState(null)
   const [toast, setToast] = useState('')
+  useEffect(() => { localStorage.setItem('shopgenius-cart', JSON.stringify(cart)) }, [cart])
+  useEffect(() => { localStorage.setItem('shopgenius-wishlist', JSON.stringify(wishlist)) }, [wishlist])
   const visible = useMemo(() => {
     let list = products.filter((p) => (category === 'All products' || p.category === category) && p.price <= maxPrice && `${p.name} ${p.category}`.toLowerCase().includes(query.toLowerCase()))
     if (sort === 'Price: low to high') list = [...list].sort((a,b) => a.price-b.price)

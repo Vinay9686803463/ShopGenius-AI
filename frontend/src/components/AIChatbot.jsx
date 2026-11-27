@@ -15,7 +15,7 @@ export default function AIChatbot({ onAddToCart }) {
     const message = text.trim(); if (!message || busy) return
     setInput(''); setNotice(''); setMessages((old) => [...old,{role:'user',text:message}]); setBusy(true)
     try {
-      const response = await fetch(`${import.meta.env.VITE_API_URL || 'http://localhost:5000/api'}/ai/chat`, {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({message})})
+      const response = await fetch(`${import.meta.env.VITE_API_URL || 'http://localhost:5000/api'}/ai/chat`, {method:'POST', credentials:'include', headers:{'Content-Type':'application/json'}, body:JSON.stringify({message})})
       const data = await response.json()
       if (!response.ok) throw new Error(data.message || 'The concierge is taking a short break.')
       setMessages((old)=>[...old,{role:'assistant',text:data.reply || data.message || 'Here are a few ideas for you.',products:data.products || []}])

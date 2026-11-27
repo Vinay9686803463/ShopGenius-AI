@@ -9,7 +9,6 @@ const products = [
     rating: 4.8,
     reviews: 124,
     badge: "Best Seller",
-    image: "https://images.unsplash.com/photo-1505740420928-5e560c06d30e?w=600",
   },
   {
     id: 2,
@@ -20,7 +19,6 @@ const products = [
     rating: 4.6,
     reviews: 98,
     badge: "Trending",
-    image: "https://images.unsplash.com/photo-1542291026-7eec264c27ff?w=600",
   },
   {
     id: 3,
@@ -31,7 +29,6 @@ const products = [
     rating: 4.7,
     reviews: 86,
     badge: "Popular",
-    image: "https://images.unsplash.com/photo-1523275335684-37898b6baf30?w=600",
   },
   {
     id: 4,
@@ -42,7 +39,6 @@ const products = [
     rating: 4.5,
     reviews: 73,
     badge: "New",
-    image: "https://images.unsplash.com/photo-1553062407-98eeb64c6a62?w=600",
   },
   {
     id: 5,
@@ -53,7 +49,6 @@ const products = [
     rating: 4.8,
     reviews: 112,
     badge: "Top Rated",
-    image: "https://images.unsplash.com/photo-1542291026-7eec264c27ff?w=600",
   },
   {
     id: 6,
@@ -64,7 +59,6 @@ const products = [
     rating: 4.4,
     reviews: 64,
     badge: "Sale",
-    image: "https://images.unsplash.com/photo-1511499767150-a48a237f0083?w=600",
   },
 ];
 
