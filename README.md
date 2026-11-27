@@ -1,0 +1,1 @@
+# ShopGenius-AI
