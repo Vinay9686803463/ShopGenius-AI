@@ -8,6 +8,7 @@ const products = [
     originalPrice: 3999,
     rating: 4.8,
     reviews: 124,
+    stock: 24,
     badge: "Best Seller",
   },
   {
@@ -18,6 +19,7 @@ const products = [
     originalPrice: 2999,
     rating: 4.6,
     reviews: 98,
+    stock: 8,
     badge: "Trending",
   },
   {
@@ -28,6 +30,7 @@ const products = [
     originalPrice: 4999,
     rating: 4.7,
     reviews: 86,
+    stock: 0,
     badge: "Popular",
   },
   {
@@ -38,6 +41,7 @@ const products = [
     originalPrice: 2499,
     rating: 4.5,
     reviews: 73,
+    stock: 17,
     badge: "New",
   },
   {
@@ -48,6 +52,7 @@ const products = [
     originalPrice: 3499,
     rating: 4.8,
     reviews: 112,
+    stock: 11,
     badge: "Top Rated",
   },
   {
@@ -58,6 +63,7 @@ const products = [
     originalPrice: 1599,
     rating: 4.4,
     reviews: 64,
+    stock: 5,
     badge: "Sale",
   },
 ];
