@@ -1,84 +1,164 @@
-# 🛍️ ShopGenius AI
 
-### AI-Powered E-Commerce Platform | MERN Stack | Smart Shopping Experience
+# 🚀 ShopGenius AI
 
-ShopGenius AI is a modern, responsive e-commerce platform built with the MERN stack. It combines a customer-friendly shopping experience with an administrator dashboard and an AI-powered shopping assistant.
+> An AI-Powered E-Commerce Platform that provides customers with a seamless online shopping experience through intelligent product discovery, personalized shopping assistance, secure checkout, and efficient order management.
 
-Customers can explore products, manage their shopping carts, place orders, track their purchases and manage their accounts. Administrators can manage products, inventory, orders and customer records through a dedicated dashboard.
+## 📌 About the Project
 
-The platform integrates MongoDB Atlas for cloud database storage, Gemini for AI-powered shopping assistance and Cloudinary for product image management.
+ShopGenius AI is a modern, responsive e-commerce platform built using the MERN stack (MongoDB, Express.js, React, and Node.js).
+
+The platform provides separate experiences for customers and administrators. Customers can explore products, manage their shopping carts, place orders, track purchases, and receive AI-powered shopping recommendations.
+
+Administrators can manage products, categories, inventory, orders, and customer records through a dedicated dashboard.
+
+The platform integrates Google Gemini for AI-powered shopping assistance, Cloudinary for product image management, and Razorpay for online payment processing.
 
 ## ✨ Features
 
-### 🛒 Customer Shopping Experience
+### 🛍️ Customer Shopping Experience
 - Responsive e-commerce storefront.
-- Product catalogue with search and category filters.
-- Price range filtering and product sorting.
-- Product details, ratings and reviews.
-- Shopping cart with quantity management.
+- Browse products by category.
+- Product search and filtering.
+- Price range filtering and sorting.
+- Product details and ratings.
+- Shopping cart management.
 - Wishlist functionality.
 - Customer registration and login.
-- Customer profile and delivery address management.
-- Order history and order cancellation for eligible orders.
-- Checkout with Cash on Delivery (COD).
+- Customer profile management.
+- Saved delivery addresses.
+- Order history and order tracking.
+- Eligible order cancellation.
+- Cash on Delivery (COD) checkout.
 - Razorpay test-mode payment integration.
 
 ### 🤖 AI Shopping Assistant
 - AI-powered shopping concierge using Google Gemini.
-- Natural-language product search and recommendations.
-- Recommendations grounded in actual active products from MongoDB.
-- Backend validation of recommended catalogue products.
-- Graceful fallback when Gemini is not configured.
+- Natural-language product search.
+- Intelligent product recommendations.
+- Recommendations based on actual active products.
+- Catalogue-grounded AI responses.
+- Graceful fallback when Gemini is unavailable or not configured.
+
+### 🏢 Admin Dashboard
+- Dedicated administrator portal.
+- Admin dashboard and overview.
+- Product creation and management.
+- Category management.
+- Inventory management.
+- Order management.
+- Order status updates.
+- Customer record management.
+- Dashboard analytics.
+- Product image uploads using Cloudinary.
+
+### 📦 Order & Cart Management
+- Persistent customer shopping carts.
+- Guest cart support.
+- Guest cart merging after sign-in.
+- Live server-side stock validation.
+- Secure checkout.
+- Server-calculated order totals.
+- Coupon validation.
+- Shipping calculations.
+- Customer order history.
+- Order cancellation for eligible orders.
 
 ### 🔐 Authentication & Security
 - Separate customer and administrator access.
-- JWT-based authentication using HTTP-only cookies.
+- Customer registration and login.
+- JWT-based authentication.
+- HTTP-only cookie authentication.
 - Password hashing.
 - Role-based authorization.
 - Protected administrator APIs.
 - Customer-specific order access.
-- API rate limiting and input validation.
-- Secure payment signature verification.
-
-### ⚙️ Administrator Dashboard
-- Dedicated administrator dashboard.
-- Product management.
-- Category management.
-- Inventory management.
-- Order management and status updates.
-- Customer record management.
-- Dashboard analytics.
-- Cloudinary image upload integration.
+- API rate limiting.
+- Payment signature verification.
 
 ### 📧 Additional Features
 - Newsletter subscription.
-- Transactional email notifications through SMTP.
-- MongoDB-backed customer carts.
-- Guest cart merging after sign-in.
-- Server-side stock validation.
+- Transactional email notifications.
+- SMTP integration using Nodemailer.
 - INR currency support.
+- MongoDB-backed application data.
+- Cloud-based product image storage.
 
-## 🧰 Technology Stack
+## 🛠️ Technologies Used
 
-| Area | Technologies |
-|---|---|
-| Frontend | React 19, Vite, JavaScript |
-| UI & Icons | CSS, Lucide React |
-| Backend | Node.js, Express.js |
-| Database | MongoDB, Mongoose, MongoDB Atlas |
-| Authentication | JWT, HTTP-only Cookies |
-| AI Integration | Google Gemini API |
-| Image Storage | Cloudinary |
-| Payments | Razorpay |
-| Email | Nodemailer, SMTP |
-| Version Control | Git, GitHub |
-| Frontend Deployment | Vercel |
-| Backend Deployment | Render |
+### Frontend
+- React 19
+- React DOM
+- JavaScript
+- CSS3
+- Vite
+- Lucide React
+
+### Backend
+- Node.js
+- Express.js
+- Mongoose
+- REST API
+
+### Database
+- MongoDB
+- MongoDB Atlas
+
+### AI Integration
+- Google Gemini API
+- Gemini-powered shopping assistant
+- Catalogue-grounded product recommendations
+
+### Authentication & Security
+- JSON Web Tokens (JWT)
+- HTTP-only Cookies
+- Password Hashing
+- Role-Based Access Control
+
+### Payments & Services
+- Razorpay
+- Cloudinary
+- Nodemailer
+- SMTP
+
+### Testing & Development
+- ESLint
+- npm
+- Git
+- GitHub
+
+### Deployment
+- Vercel
+- Render
+- MongoDB Atlas
+
+## 🏗️ Project Architecture
+
+ShopGenius AI follows a frontend-backend architecture:
+
+1. **Frontend:** React application provides the customer storefront, authentication interfaces, shopping cart, and administrator dashboard.
+2. **Backend:** Node.js and Express.js handle API requests, authentication, product management, orders, payments, and AI integrations.
+3. **Database:** MongoDB stores users, products, categories, carts, orders, payments, reviews, and other application data.
+4. **AI Integration:** Google Gemini generates shopping assistance responses using validated product catalogue information.
+5. **Image Storage:** Cloudinary manages product image uploads and storage.
+6. **Deployment:** Vercel hosts the frontend, Render hosts the backend, and MongoDB Atlas provides cloud database services.
 
 ## 📂 Project Structure
 
 ```text
 ShopGenius-AI/
+│
+├── backend/
+│   ├── src/
+│   │   ├── config/
+│   │   ├── middleware/
+│   │   ├── models/
+│   │   ├── routes/
+│   │   ├── services/
+│   │   └── server.js
+│   │
+│   ├── .env.example
+│   ├── package.json
+│   └── seed.js
 │
 ├── frontend/
 │   ├── public/
@@ -91,42 +171,14 @@ ShopGenius-AI/
 │   │   ├── App.jsx
 │   │   ├── App.css
 │   │   └── main.jsx
+│   │
 │   ├── package.json
-│   └── vite.config.js
-│
-├── backend/
-│   ├── src/
-│   │   ├── config/
-│   │   ├── middleware/
-│   │   ├── models/
-│   │   ├── routes/
-│   │   ├── services/
-│   │   └── server.js
-│   ├── .env.example
-│   ├── package.json
-│   └── seed.js
+│   └── index.html
 │
 └── README.md
 ```
 
-## 🚀 Getting Started
-
-Follow these instructions to run ShopGenius AI locally.
-
-### Prerequisites
-
-Install the following:
-
-- Node.js 20.19+ or 22.12+
-- npm
-- MongoDB local installation or MongoDB Atlas account
-- Git
-
-Optional services:
-- Google Gemini API key
-- Cloudinary account
-- Razorpay test account
-- SMTP email credentials
+## ⚙️ Installation and Setup
 
 ### 1. Clone the Repository
 
@@ -134,58 +186,34 @@ Optional services:
 git clone https://github.com/Vinay9686803463/ShopGenius-AI.git
 ```
 
+### 2. Navigate to the Project
+
 ```bash
 cd ShopGenius-AI
 ```
 
-### 2. Backend Setup
+### 3. Backend Setup
 
 ```bash
 cd backend
 npm install
 ```
 
-Create your environment file:
+Create the environment file:
 
 ```bash
 cp .env.example .env
 ```
 
-Configure the required environment variables in `backend/.env`.
+Configure the required environment variables in the backend `.env` file, including:
 
-Example:
-
-```env
-NODE_ENV=development
-PORT=5000
-
-MONGODB_URI=your_mongodb_connection_string
-
-JWT_SECRET=your_long_random_secret
-
-CLIENT_URL=http://localhost:5173
-
-GEMINI_API_KEY=your_gemini_api_key
-GEMINI_MODEL=your_gemini_model
-
-CLOUDINARY_CLOUD_NAME=your_cloudinary_name
-CLOUDINARY_API_KEY=your_cloudinary_api_key
-CLOUDINARY_API_SECRET=your_cloudinary_api_secret
-
-EMAIL_NOTIFICATIONS_ENABLED=false
-
-SMTP_HOST=
-SMTP_PORT=587
-SMTP_SECURE=false
-SMTP_USER=
-SMTP_PASS=
-EMAIL_FROM=
-EMAIL_FROM_NAME=ShopGenius AI
-
-ENABLE_ONLINE_PAYMENTS=false
-```
-
-Use the exact environment variable names supported by `backend/.env.example` and your backend implementation. Add Razorpay configuration only when enabling online payments.
+- MongoDB connection string.
+- JWT secret.
+- Frontend origin.
+- Gemini API key.
+- Cloudinary credentials.
+- SMTP credentials.
+- Razorpay test credentials, if online payments are enabled.
 
 Start the backend:
 
@@ -199,22 +227,22 @@ The backend runs at:
 http://localhost:5000
 ```
 
-Health check:
+Backend health check:
 
 ```text
 http://localhost:5000/api/health
 ```
 
-### 3. Frontend Setup
+### 4. Frontend Setup
 
 Open another terminal:
 
 ```bash
-cd ShopGenius-AI/frontend
+cd frontend
 npm install
 ```
 
-Create a frontend `.env` file if required:
+Configure the frontend `.env` file:
 
 ```env
 VITE_API_URL=http://localhost:5000/api
@@ -232,11 +260,27 @@ Open the application:
 http://localhost:5173
 ```
 
+### 5. Build Frontend
+
+```bash
+npm run lint
+npm run build
+```
+
+### 6. Backend Testing
+
+```bash
+cd backend
+npm test
+```
+
 ## 🗄️ Database
 
-ShopGenius AI uses MongoDB and Mongoose for persistent data storage.
+ShopGenius AI uses MongoDB for persistent application data.
 
-The backend includes models for:
+MongoDB Atlas provides the hosted database infrastructure.
+
+The backend includes database models for:
 
 - Users
 - Products
@@ -253,87 +297,79 @@ The backend includes models for:
 
 Product and order prices are stored as integer paise in the backend and displayed in Indian Rupees (INR) in the frontend.
 
-**Important:** The project includes a database seeder for development. Do not run the seed command against an existing production database. Back up your database before any database migration or modification.
+Database configuration is managed through environment variables.
 
-## 🌐 Deployment
+**Important:** Do not upload `.env` files, database credentials, or API secrets to GitHub. Never run database seed operations against an existing production database without reviewing their effects and creating a backup.
 
-The application supports separate frontend and backend deployments.
+---
 
-### Frontend — Vercel
+## 🚀 Deployment
 
-- Framework: Vite
-- Root Directory: `frontend`
-- Build Command: `npm run build`
-- Output Directory: `dist`
-- Environment variable:
+ShopGenius AI uses separate deployment services for the frontend and backend.
 
-```env
-VITE_API_URL=https://your-backend-domain/api
-```
+### Frontend Deployment — Vercel
 
-### Backend — Render
+1. Connect the GitHub repository to Vercel.
+2. Set the Root Directory to `frontend`.
+3. Select Vite as the framework.
+4. Configure the build command as `npm run build`.
+5. Set the output directory to `dist`.
+6. Configure `VITE_API_URL` with the deployed backend API URL.
+7. Deploy the frontend.
 
-- Runtime: Node.js
-- Root Directory: `backend`
-- Build Command: `npm install`
-- Start Command: `npm start`
+### Backend Deployment — Render
 
-Configure production environment variables in the Render dashboard.
+1. Connect the GitHub repository to Render.
+2. Create a Node.js Web Service.
+3. Set the Root Directory to `backend`.
+4. Set the Build Command to `npm install`.
+5. Set the Start Command to `npm start`.
+6. Configure the required environment variables.
+7. Connect the MongoDB Atlas database.
+8. Configure production CORS and cookie settings.
+9. Deploy and verify the backend health endpoint.
 
-Important configuration:
-- `NODE_ENV=production`
-- `MONGODB_URI`
-- `JWT_SECRET`
-- `CLIENT_URL`
-- Gemini, Cloudinary and SMTP credentials when those features are enabled.
-- Payment credentials only when online payments are enabled.
+### 🌐 Production Considerations
 
-Configure MongoDB Atlas network access securely and allow only the required application connections.
+- Keep API keys and application secrets server-side.
+- Use HTTPS for production.
+- Configure restrictive MongoDB network access.
+- Use secure authentication cookies.
+- Verify customer and administrator authorization.
+- Configure Cloudinary for product image uploads.
+- Configure Gemini API credentials for AI responses.
+- Configure Razorpay webhooks when online payments are enabled.
+- Back up production data before database modifications.
 
-Use HTTPS and ensure the frontend origin and backend cookie/CORS settings are configured correctly.
+---
 
-## 🧪 Build & Testing
+## 🌐 Project Links
 
-### Frontend
+| Resource | Link |
+|---|---|
+| 🚀 **Live Demo** | [ShopGenius AI](https://shop-genius-ai-nu.vercel.app/) |
+| 💻 **GitHub Repository** | [ShopGenius AI Repository](https://github.com/Vinay9686803463/ShopGenius-AI) |
+| ⚙️ **Backend API** | [ShopGenius AI API](https://shopgenius-ai-1.onrender.com/api/health) |
 
-```bash
-cd frontend
-npm run lint
-npm run build
-```
+---
 
-### Backend
+## 🎯 Project Goal
 
-```bash
-cd backend
-npm test
-```
+The main goal of ShopGenius AI is to create a smart and user-friendly e-commerce platform that combines modern full-stack web development with artificial intelligence.
 
-Backend integration tests may require a running MongoDB database and configured environment variables.
+The project demonstrates practical skills in:
 
-## 🔒 Security Notes
-
-- Never commit `.env` files or API credentials.
-- Keep JWT secrets private and sufficiently random.
-- Use HTTPS in production.
-- Use restricted MongoDB network access.
-- Protect administrator routes with server-side authorization.
-- Never expose payment secrets in frontend code.
-- Use test payment credentials during development.
-- Back up production data before database changes.
-
-## 🎯 Project Goals
-
-ShopGenius AI aims to demonstrate practical full-stack development skills through an integrated e-commerce application featuring:
-
-- Modern React frontend development.
-- REST API development using Express.
-- MongoDB database integration.
+- Full-stack web application development.
+- REST API design and development.
+- MongoDB database management.
 - Authentication and authorization.
-- AI-powered application features.
+- AI integration using Google Gemini.
 - Payment gateway integration.
 - Cloud-based image management.
-- Deployment and production configuration.
+- E-commerce and order management.
+- Application deployment and configuration.
+
+---
 
 ## 👨‍💻 Developer
 
@@ -342,10 +378,10 @@ ShopGenius AI aims to demonstrate practical full-stack development skills throug
 Engineering Student | Full Stack Web Developer | Tech Enthusiast
 
 - GitHub: [Vinay9686803463](https://github.com/Vinay9686803463)
-- Project Repository: [ShopGenius AI](https://github.com/Vinay9686803463/ShopGenius-AI)
+- Project: [ShopGenius AI](https://github.com/Vinay9686803463/ShopGenius-AI)
 
 ---
 
 <p align="center">
-  <b>ShopGenius AI — Good finds, made simple. ✨</b>
+  <b>ShopGenius AI – Good Finds, Made Simple. ✨</b>
 </p>
