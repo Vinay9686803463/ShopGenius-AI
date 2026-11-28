@@ -1,8 +1,6 @@
+# 🛍️ ShopGenius AI
 
-# 🚀 ShopGenius AI
-
-> An AI-Powered E-Commerce Platform that provides customers with a seamless online shopping experience through intelligent product discovery, personalized shopping assistance, secure checkout, and efficient order management.
-
+### AI-Powered E-Commerce Platform | MERN Stack | Smart Shopping Experience
 ## 📌 About the Project
 
 ShopGenius AI is a modern, responsive e-commerce platform built using the MERN stack (MongoDB, Express.js, React, and Node.js).
