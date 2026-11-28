@@ -16,7 +16,7 @@ import './App.css'
 const money = (amount) => new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR', minimumFractionDigits: 2 }).format(amount)
 
 function App() {
-  const { user, cart, addProduct, updateQuantity, removeProduct, reloadServerCart } = useAuth()
+  const { user, cart, addProduct, updateQuantity, removeProduct, reloadServerCart, logout } = useAuth()
   const [catalogue, setCatalogue] = useState(products)
   const [query, setQuery] = useState('')
   const [category, setCategory] = useState('All products')
@@ -68,7 +68,7 @@ function App() {
   if (admin) return user?.role === 'admin' ? <AdminWorkspace onBack={() => setAdmin(false)} /> : <div className="admin-gate"><p>Administrator sign-in is required.</p><button className="checkout-btn" onClick={()=>setAdmin(false)}>Return to storefront</button></div>
   return <div className="app-shell">
     <div className="announcement">A little something for your next find — <b>free delivery over ₹1,999</b><span>✦</span></div>
-    <Navbar query={query} setQuery={setQuery} cartCount={cart.reduce((sum, item) => sum + item.qty, 0)} onCart={() => setShowCart(true)} onAdmin={() => user?.role === 'admin' ? setAdmin(true) : user ? setToast('This account does not have administrator access.') : setAuthMode('login')} onAccount={() => user ? setShowAccount(true) : setAuthMode('login')} user={user} wishlistActive={wishlistOnly} onWishlist={() => {setWishlistOnly((old) => !old); document.getElementById('catalogue')?.scrollIntoView({behavior:'smooth'})}} />
+    <Navbar query={query} setQuery={setQuery} cartCount={cart.reduce((sum, item) => sum + item.qty, 0)} onCart={() => setShowCart(true)} onAdmin={() => user?.role === 'admin' ? setAdmin(true) : user ? (setToast('This account does not have administrator access. Signing out so you can use an administrator account.'), logout().finally(() => setAuthMode('login'))) : setAuthMode('login')} onAccount={() => user ? setShowAccount(true) : setAuthMode('login')} user={user} wishlistActive={wishlistOnly} onWishlist={() => {setWishlistOnly((old) => !old); document.getElementById('catalogue')?.scrollIntoView({behavior:'smooth'})}} />
     <main>
       <section className="hero-banner"><div className="hero-copy"><span className="hero-kicker"><Sparkles size={13}/> THE EVERYDAY EDIT</span><h1>Good things.<br/><em>Great finds.</em></h1><p>Thoughtful picks for the way you live, work and play.</p><button className="hero-cta" onClick={() => document.getElementById('catalogue')?.scrollIntoView({behavior:'smooth'})}>Explore the collection <ArrowRight size={16}/></button><div className="hero-note">CURATED FOR YOU <span>·</span> NEW SEASON, NEW ENERGY</div></div><div className="hero-art" aria-label="Abstract product showcase"><div className="art-orbit orbit-one"/><div className="art-orbit orbit-two"/><div className="art-sun"/><div className="art-product art-bag"><span>G</span></div><div className="art-product art-sphere"/><div className="art-product art-box"/><div className="art-caption">THE THOUGHTFUL<br/>THINGS EDIT</div><div className="art-sticker">MADE FOR<br/>YOUR EVERYDAY</div></div><div className="hero-index">01 <span>/ 03</span></div></section>
       <div className="trust-row"><span><i>✳</i> Curated with care</span><span><i>↗</i> Free delivery over ₹1,999</span><span><i>♡</i> Easy 7-day returns</span><span className="trust-rating">★★★★★ <b>4.8/5 happy shoppers</b></span></div>
