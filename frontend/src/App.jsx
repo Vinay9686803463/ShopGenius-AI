@@ -18,7 +18,10 @@ const money = (amount) => new Intl.NumberFormat('en-IN', { style: 'currency', cu
 
 function App() {
   const { user, cart, addProduct, updateQuantity, removeProduct, reloadServerCart, authReady } = useAuth()
+<<<<<<< HEAD
 const adminRoute = typeof window !== 'undefined' && window.location.pathname.startsWith('/admin')
+=======
+>>>>>>> fa36675 (update)
   const [catalogue, setCatalogue] = useState(products)
   const [query, setQuery] = useState('')
   const [category, setCategory] = useState('All products')
@@ -68,11 +71,14 @@ const adminRoute = typeof window !== 'undefined' && window.location.pathname.sta
   const changeQuantity = async (item, quantity) => { try { await updateQuantity(item, quantity) } catch (error) { setToast(error.message); setTimeout(() => setToast(''), 2600) } }
   const removeFromCart = async (item) => { try { await removeProduct(item) } catch (error) { setToast(error.message); setTimeout(() => setToast(''), 2600) } }
   if (!authReady) return <LoadingState message="Please wait, loading your account..." />
+<<<<<<< HEAD
   if (adminRoute) {
     if (!user) return <div className="auth-page"><AuthModal initialMode="login" onClose={() => {}} /></div>
     if (user.role !== 'admin') return <div className="admin-gate"><p>Administrator sign-in is required.</p><button className="checkout-btn" onClick={() => { window.location.href = '/' }}>Return to storefront</button></div>
     return <AdminWorkspace onBack={() => { window.location.href = '/' }} />
   }
+=======
+>>>>>>> fa36675 (update)
   if (!user) return <div className="auth-page"><AuthModal initialMode="login" onClose={() => {}} /></div>
   if (admin) return user?.role === 'admin' ? <AdminWorkspace onBack={() => setAdmin(false)} /> : <div className="admin-gate"><p>Administrator sign-in is required.</p><button className="checkout-btn" onClick={()=>setAdmin(false)}>Return to storefront</button></div>
   return <div className="app-shell">
