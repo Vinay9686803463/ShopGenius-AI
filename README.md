@@ -10,7 +10,10 @@ ShopGenius AI is a responsive Indian ecommerce storefront and admin dashboard. T
 - INR pricing in the UI. Backend product and order prices are stored as integer paise.
 - Backend schemas for users, products, categories, carts, orders, payments, reviews, wishlists, coupons, addresses, conversations, and inventory.
 - JWT-backed customer/admin authentication with HTTP-only cookies, role checks, API rate limits, password hashing, and ownership filters on customer orders.
-- Razorpay order creation and HMAC signature verification endpoints. Razorpay credentials are required to complete checkout.
+- Customer registration, login, profile editing, saved delivery addresses, order history, and eligible order cancellation.
+- Guest cart merge after sign-in and authenticated MongoDB cart updates with live server-side stock checks.
+- INR checkout with server-calculated totals, coupon validation, shipping, COD, and Razorpay signature verification.
+- Live admin screens for products, categories, inventory, orders, and customer records; Cloudinary image upload support.
 
 ## Stack and structure
 
@@ -34,6 +37,7 @@ backend/src/seed.js        demo catalogue seeder
 - MongoDB 6+ (local or hosted)
 - Optional Gemini API key
 - Optional Razorpay test key ID, key secret, and webhook secret
+- Optional Cloudinary cloud name, API key, and API secret for admin image uploads
 
 ## Setup
 
@@ -53,7 +57,7 @@ Vite serves the storefront at `http://localhost:5173`. Set `VITE_API_URL` to cha
 cd backend
 npm install
 cp .env.example .env
-# Edit .env with MongoDB URI and a long random JWT_SECRET.
+# Edit .env with MongoDB URI and a random JWT_SECRET of at least 32 characters.
 npm run dev
 ```
 
@@ -70,7 +74,7 @@ Set `ADMIN_EMAIL` and a unique `ADMIN_PASSWORD` in `.env` before seeding to crea
 
 ## Environment variables
 
-See [backend/.env.example](backend/.env.example). Required to start the API: `MONGODB_URI`, `JWT_SECRET`. Set `GEMINI_API_KEY` and optionally `GEMINI_MODEL` for AI-generated concierge responses. Without the key, the API reports that AI is not configured and still returns matching database products. Set `RAZORPAY_KEY_ID` and `RAZORPAY_KEY_SECRET` for payment order creation, and `RAZORPAY_WEBHOOK_SECRET` for webhook signature validation. No credentials are committed.
+See [backend/.env.example](backend/.env.example). Required to start the API: `MONGODB_URI`, `JWT_SECRET`. Set `GEMINI_API_KEY` and optionally `GEMINI_MODEL` for AI-generated concierge responses. Set Razorpay test credentials for online payments. Set all three Cloudinary credentials for product image uploads. No credentials are committed.
 
 ## API overview
 
@@ -78,19 +82,23 @@ All endpoints use the `/api` prefix and return JSON.
 
 | Area | Routes |
 |---|---|
-| Auth | `POST /auth/register`, `POST /auth/login`, `POST /auth/logout`, `GET /auth/me` |
+| Auth | `POST /auth/register`, `POST /auth/login`, `POST /auth/logout`, `GET/PUT /auth/me` |
 | Products | `GET /products`, `GET /products/:id`, admin `POST/PUT/DELETE /products` |
-| Cart | `GET/POST /cart`, `PUT/DELETE /cart/:itemId` |
-| Orders | `POST /orders`, `GET /orders`, `GET /orders/:id`, admin `PUT /orders/:id/status` |
+| Categories | `GET /categories`, admin `POST/PUT/DELETE /admin/categories` |
+| Cart | `GET/POST /cart`, `POST /cart/merge`, `PUT/DELETE /cart/:itemId` |
+| Delivery | Authenticated `GET/POST /addresses`, `DELETE /addresses/:id` |
+| Coupons | Authenticated `POST /coupons/validate` |
+| Orders | `POST /orders`, `GET /orders`, `GET /orders/:id`, `POST /orders/:id/cancel`, admin `GET /admin/orders`, `PUT /orders/:id/status` |
 | AI | `POST /ai/chat`, authenticated `GET /ai/conversations`, `GET /ai/conversations/:id` |
-| Admin | `GET /admin/dashboard`, `/admin/analytics`, `/admin/inventory`, `/admin/customers` |
+| Admin | `GET /admin/dashboard`, `/admin/analytics`, `/admin/inventory`, `/admin/orders`, `/admin/customers`, `PUT /admin/inventory/:productId`, `POST /admin/uploads` |
 | Payments | `POST /payments/create-order`, `POST /payments/verify`, `POST /payments/webhook` |
+| Newsletter | `POST /newsletter` |
 
 Authentication uses an HTTP-only SameSite cookie. Admin endpoints require the `admin` role. Customer order reads are filtered by authenticated user ID. AI input is capped at 1,000 characters and rate-limited. The payment verification route checks the server-side HMAC signature and uses constant-time comparison. Use HTTPS and configure Razorpay webhooks in production.
 
-## Current implementation boundaries
+## Demo data and external services
 
-The storefront in the current build is client-side and uses the six illustrative products in `frontend/src/data/products.js`; cart and wishlist state persist in that browser's local storage. The backend APIs and data model are provided separately and are not yet wired to frontend login, server-side cart sync, checkout UI, image upload, or admin CRUD screens. Checkout remains a demo state until Razorpay keys and a customer checkout flow are configured. The AI service uses Gemini from the backend only and grounds product recommendations in MongoDB records. Do not treat seeded product or dashboard values as live business data.
+When the database contains no active catalogue records, the storefront falls back to six illustrative local products and keeps the guest cart in local storage. Seed MongoDB to use actual catalogue records. During sign-in, recognized guest items merge into the account cart; unavailable or unmatched lines remain in the browser cart. COD does not require a payment provider. Razorpay online checkout requires test credentials. Cloudinary credentials enable uploads; without them the admin UI displays the API error. AI responses need a Gemini API key. Never treat the demo seed catalogue as live inventory.
 
 ## Build and checks
 
@@ -100,7 +108,14 @@ npm run build
 npm run lint
 ```
 
-Start the API with `cd backend && npm run dev` after configuring MongoDB. A real API integration check also requires a running MongoDB instance and `.env` credentials.
+Backend validation, cart quantity, INR total, and Razorpay signature unit tests use Node's built-in runner:
+
+```bash
+cd backend
+npm test
+```
+
+Start the API with `cd backend && npm run dev` after configuring MongoDB. Auth/cart/order/payment HTTP integration checks require installed backend dependencies, a running MongoDB instance, and the relevant credentials. The signature and totals unit tests do not need external services.
 
 ## Deployment notes
 
