@@ -120,3 +120,21 @@ Start the API with `cd backend && npm run dev` after configuring MongoDB. Auth/c
 ## Deployment notes
 
 Build the frontend with `npm run build` in `frontend` and serve `frontend/dist` from a static host. Run the backend as a Node service with environment variables supplied by the deployment platform, a private MongoDB connection, and `CLIENT_URL` set to the public storefront origin. Configure Razorpay webhooks to `/api/payments/webhook`. Use HTTPS, rotate secrets, set restrictive database/network access, and configure production CORS before accepting payments.
+
+
+## Email notifications
+
+Transactional emails use Nodemailer with SMTP. Configure in `backend/.env`:
+
+```
+SMTP_HOST=
+SMTP_PORT=587
+SMTP_SECURE=false
+SMTP_USER=
+SMTP_PASS=
+EMAIL_FROM=
+EMAIL_FROM_NAME=ShopGenius AI
+EMAIL_NOTIFICATIONS_ENABLED=false
+```
+
+Set `EMAIL_NOTIFICATIONS_ENABLED=true` after configuring SMTP. If SMTP is not configured, the app continues to work and notifications are recorded as pending/failed without exposing secrets.
