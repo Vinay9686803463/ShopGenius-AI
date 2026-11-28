@@ -8,3 +8,4 @@
 @media(max-width:760px){.nav-actions .account-action{display:flex}}
 @media(max-width:760px){.admin-shortcut.admin-mobile-visible{display:flex;border:0;padding:0 2px;font-size:13px}}
 .checkout-cart-warning{font-size:12px;line-height:1.5;color:#a35e40;background:#fff5eb;padding:8px 9px;margin:8px 0}.checkout-symbol{font-size:21px;color:#fff;opacity:.75;z-index:1}
+.order-tracking-timeline{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 6px}.order-tracking-timeline .timeline-step{font-size:11px;padding:5px 8px;border-radius:999px;background:#f1f3f0;color:#627169;text-transform:capitalize}.order-tracking-timeline .timeline-step.current{background:#e9f4eb;color:#448157;font-weight:700}.delivery-estimate{font-size:12px;color:#37754f;margin:6px 0 0;font-weight:600}
