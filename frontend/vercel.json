@@ -1,8 +1,9 @@
+
 {
   "rewrites": [
     {
       "source": "/api/:path*",
-      "destination": "https://YOUR_BACKEND_VERCEL_PROJECT.vercel.app/api/:path*"
+      "destination": "https://shop-genius-ai-bkce.vercel.app/api/:path*"
     },
     {
       "source": "/(.*)",
