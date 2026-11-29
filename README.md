@@ -330,6 +330,7 @@ ShopGenius AI uses Vercel for frontend and backend deployment.
 
 Set `EMAIL_NOTIFICATIONS_ENABLED=true` after configuring SMTP. If SMTP is not configured, the app continues to work and notifications are recorded as pending/failed without exposing secrets.
 
+<<<<<<< HEAD
 ### 🌐 Production Considerations
 
 - Keep API keys and application secrets server-side.
@@ -386,3 +387,19 @@ Engineering Student | Full Stack Web Developer | Tech Enthusiast
 <p align="center">
   <b>ShopGenius AI – Good Finds, Made Simple. ✨</b>
 </p>
+=======
+## Vercel deployment (audit-approved)
+
+Frontend project:
+- Root directory: `frontend`
+- Build command: `npm run build`
+- Output directory: `dist`
+- Environment: `VITE_API_URL` (optional; defaults to same-origin `/api` in production)
+
+Backend project:
+- Root directory: `backend`
+- Serverless entry: `api/index.js`
+- Environment: all backend variables listed in `backend/.env.example`
+
+Frontend `vercel.json` proxies `/api/*` to the backend Vercel deployment. Replace `YOUR_BACKEND_VERCEL_PROJECT` with the backend project URL.
+>>>>>>> d45e582 (Configure backend for Vercel serverless deployment)

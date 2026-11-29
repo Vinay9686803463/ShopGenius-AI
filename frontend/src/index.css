@@ -1,2 +1,27 @@
 @import "tailwindcss";
-:root{font-family:'DM Sans',sans-serif;color:#252525;background:#F8F6F1; font-synthesis:none;text-rendering:optimizeLegibility;-webkit-font-smoothing:antialiased;font-optical-sizing:auto;font-weight:400;--ink:#252525;--muted:#77736D;--teal:#6B705C;--mint:#F8F6F1;--line:#E9E4DA;--paper:#FFFFFF;--warm:#F8F6F1;--serif:'Playfair Display',Georgia,serif}*{box-sizing:border-box}body{margin:0;min-width:320px;background:#F8F6F1;color:#252525}button,input,select{font:inherit}button{cursor:pointer}a{color:inherit;text-decoration:none}button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid #6B705C;outline-offset:3px}::selection{background:#E9E4DA;color:#252525}
+
+:root {
+  font-family: 'DM Sans', Arial, sans-serif;
+  color: #1f1b16;
+  background: #f7f4ee;
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  font-optical-sizing: auto;
+  font-weight: 400;
+  --ink: #1f1b16;
+  --muted: #7b7266;
+  --accent: #685238;
+  --line: #1f1b1614;
+  --paper: #fdfbf7;
+  --warm: #f7f4ee;
+  --serif: Georgia, 'Times New Roman', serif;
+}
+
+* { box-sizing: border-box; }
+body { margin: 0; min-width: 320px; background: #f7f4ee; color: #1f1b16; }
+button, input, select { font: inherit; }
+button { cursor: pointer; }
+a { color: inherit; text-decoration: none; }
+button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible { outline: 2px solid #685238; outline-offset: 3px; }
+::selection { background: #e9e2d5; color: #1f1b16; }
