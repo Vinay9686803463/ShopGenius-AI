@@ -297,13 +297,14 @@ Product and order prices are stored as integer paise in the backend and displaye
 
 Database configuration is managed through environment variables.
 
+
 **Important:** Do not upload `.env` files, database credentials, or API secrets to GitHub. Never run database seed operations against an existing production database without reviewing their effects and creating a backup.
 
 ---
 
 ## 🚀 Deployment
 
-ShopGenius AI uses separate deployment services for the frontend and backend.
+ShopGenius AI uses Vercel for frontend and backend deployment.
 
 ### Frontend Deployment — Vercel
 
@@ -312,20 +313,22 @@ ShopGenius AI uses separate deployment services for the frontend and backend.
 3. Select Vite as the framework.
 4. Configure the build command as `npm run build`.
 5. Set the output directory to `dist`.
-6. Configure `VITE_API_URL` with the deployed backend API URL.
+6. Configure environment variables if required.
 7. Deploy the frontend.
 
-### Backend Deployment — Render
+### Backend Deployment — Vercel
 
-1. Connect the GitHub repository to Render.
-2. Create a Node.js Web Service.
-3. Set the Root Directory to `backend`.
-4. Set the Build Command to `npm install`.
-5. Set the Start Command to `npm start`.
-6. Configure the required environment variables.
-7. Connect the MongoDB Atlas database.
-8. Configure production CORS and cookie settings.
-9. Deploy and verify the backend health endpoint.
+1. Connect the GitHub repository to a separate Vercel project.
+2. Set the Root Directory to `backend`.
+3. Use `api/index.js` as the serverless entry point.
+4. Configure all required backend environment variables from `backend/.env.example`.
+5. Connect MongoDB Atlas.
+6. Configure production CORS and cookie settings.
+7. Deploy and verify `/api/health`.
+
+### Email Notifications
+
+Set `EMAIL_NOTIFICATIONS_ENABLED=true` after configuring SMTP. If SMTP is not configured, the app continues to work and notifications are recorded as pending/failed without exposing secrets.
 
 ### 🌐 Production Considerations
 
