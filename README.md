@@ -1,4 +1,4 @@
- # 🛍️ ShopGenius AI
+# 🛍️ ShopGenius AI
 
 ### AI-Powered E-Commerce Platform | MERN Stack | Smart Shopping Experience
 ## 📌 About the Project
