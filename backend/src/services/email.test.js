@@ -56,11 +56,42 @@ test('retry delays increase and stop after the sixth attempt', () => {
   assert.equal(retryDelayMs(0), null)
 })
 
-test('email notifications are disabled without complete SMTP configuration', () => {
-  const original = process.env.EMAIL_NOTIFICATIONS_ENABLED
-  process.env.EMAIL_NOTIFICATIONS_ENABLED = 'false'
-  assert.equal(emailNotificationsEnabled(), false)
-  process.env.EMAIL_NOTIFICATIONS_ENABLED = original
+test('email notifications require Brevo API key and sender configuration', () => {
+  const keys = [
+    'EMAIL_NOTIFICATIONS_ENABLED',
+    'BREVO_API_KEY',
+    'EMAIL_FROM'
+  ]
+  const original = Object.fromEntries(
+    keys.map((key) => [key, process.env[key]])
+  )
+
+  try {
+    process.env.EMAIL_NOTIFICATIONS_ENABLED = 'true'
+    process.env.BREVO_API_KEY = 'test-brevo-key'
+    process.env.EMAIL_FROM = 'test@example.com'
+
+    assert.equal(emailNotificationsEnabled(), true)
+
+    delete process.env.BREVO_API_KEY
+    assert.equal(emailNotificationsEnabled(), false)
+
+    process.env.BREVO_API_KEY = 'test-brevo-key'
+    delete process.env.EMAIL_FROM
+    assert.equal(emailNotificationsEnabled(), false)
+
+    process.env.EMAIL_FROM = 'test@example.com'
+    process.env.EMAIL_NOTIFICATIONS_ENABLED = 'false'
+    assert.equal(emailNotificationsEnabled(), false)
+  } finally {
+    for (const key of keys) {
+      if (original[key] === undefined) {
+        delete process.env[key]
+      } else {
+        process.env[key] = original[key]
+      }
+    }
+  }
 })
 
 test('cron processing is a no-op when email notifications are disabled', async () => {

@@ -1,4 +1,3 @@
-import nodemailer from 'nodemailer'
 import { Notification } from '../models/index.js'
 
 export const MAX_ATTEMPTS = 6
@@ -14,27 +13,8 @@ function money(paise) {
 
 export function emailNotificationsEnabled() {
   return process.env.EMAIL_NOTIFICATIONS_ENABLED === 'true' &&
-    Boolean(process.env.SMTP_HOST) &&
-    Boolean(process.env.SMTP_USER) &&
-    Boolean(process.env.SMTP_PASS) &&
+    Boolean(process.env.BREVO_API_KEY) &&
     Boolean(process.env.EMAIL_FROM)
-}
-
-function getTransporter() {
-  if (!emailNotificationsEnabled()) return null
-
-  return nodemailer.createTransport({
-    host: process.env.SMTP_HOST,
-    port: Number(process.env.SMTP_PORT || 587),
-    secure: process.env.SMTP_SECURE === 'true',
-    connectionTimeout: 15_000,
-    greetingTimeout: 15_000,
-    socketTimeout: 20_000,
-    auth: {
-      user: process.env.SMTP_USER,
-      pass: process.env.SMTP_PASS
-    }
-  })
 }
 
 function wrap(title, body) {
@@ -169,15 +149,33 @@ export async function attemptDelivery(notification) {
     return doc
   }
 
-  const transporter = getTransporter()
-
   try {
-    await transporter.sendMail({
-      from: `${process.env.EMAIL_FROM_NAME || 'ShopGenius AI'} <${process.env.EMAIL_FROM}>`,
-      to: doc.to,
-      subject: doc.subject,
-      html: renderTemplate(doc.template, doc.payload || {})
+    const response = await fetch('https://api.brevo.com/v3/smtp/email', {
+      method: 'POST',
+      headers: {
+        'api-key': process.env.BREVO_API_KEY,
+        'Content-Type': 'application/json',
+        Accept: 'application/json'
+      },
+      body: JSON.stringify({
+        sender: {
+          name: process.env.EMAIL_FROM_NAME || 'ShopGenius AI',
+          email: process.env.EMAIL_FROM
+        },
+        to: [{ email: doc.to }],
+        subject: doc.subject,
+        htmlContent: renderTemplate(doc.template, doc.payload || {})
+      }),
+      signal: AbortSignal.timeout(20_000)
     })
+
+    const result = await response.json().catch(() => ({}))
+
+    if (!response.ok) {
+      throw new Error(
+        result.message || result.code || `Brevo API request failed (${response.status})`
+      )
+    }
 
     doc.status = 'sent'
     doc.sentAt = new Date()
