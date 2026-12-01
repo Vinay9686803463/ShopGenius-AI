@@ -62,21 +62,24 @@ export default function ProductDetails({ product: initialProduct, onBack, onAddT
     return () => { alive = false }
   }, [product?.id, product?.category, reviewSort])
 
-  const variants = Array.isArray(product?.variants) ? product.variants : []
+  const variants = useMemo(() => (Array.isArray(product?.variants) ? product.variants : []), [product])
   const attributeGroups = useMemo(() => {
     const groups = {}
     for (const variant of variants) {
-      for (const [key, value] of attributeEntries(variant)) {
-        if (!groups[key]) groups[key] = new Set()
-        groups[key].add(value)
+      for (const [rawKey, rawValue] of attributeEntries(variant)) {
+        const key = String(rawKey || '').trim()
+        const value = String(rawValue || '').trim()
+        if (!key || !value) continue
+        if (!groups[key]) groups[key] = new Map()
+        groups[key].set(value.toLowerCase(), value)
       }
     }
-    return Object.fromEntries(Object.entries(groups).map(([key, values]) => [key, [...values]]))
+    return Object.fromEntries(Object.entries(groups).map(([key, values]) => [key, [...values.values()]]))
   }, [variants])
 
   const selectedVariant = useMemo(() => {
     if (!variants.length) return null
-    return variants.find((variant) => attributeEntries(variant).every(([key, value]) => selectedAttributes[key] === value)) || null
+    return variants.find((variant) => attributeEntries(variant).every(([key, value]) => String(selectedAttributes[String(key).trim()] || '').trim().toLowerCase() === String(value || '').trim().toLowerCase())) || null
   }, [variants, selectedAttributes])
 
   const displayPrice = selectedVariant?.pricePaise != null ? selectedVariant.pricePaise / 100 : product?.price
@@ -87,9 +90,10 @@ export default function ProductDetails({ product: initialProduct, onBack, onAddT
     : 0
   const colorKey = Object.keys(selectedAttributes).find((key) => /color/i.test(key))
   const selectedColor = colorKey ? selectedAttributes[colorKey] : null
-  const colorImage = selectedColor && product?.colorImages && typeof product.colorImages === 'object'
-    ? product.colorImages[selectedColor]
+  const colorImageKey = selectedColor && product?.colorImages && typeof product.colorImages === 'object'
+    ? Object.keys(product.colorImages).find((key) => String(key).trim().toLowerCase() === String(selectedColor).trim().toLowerCase())
     : null
+  const colorImage = colorImageKey ? product.colorImages[colorImageKey] : null
   const images = colorImage
     ? [colorImage, ...((selectedVariant?.images?.length ? selectedVariant.images : product?.images) || []).filter((image) => image !== colorImage)]
     : ((selectedVariant?.images?.length ? selectedVariant.images : product?.images) || [])
