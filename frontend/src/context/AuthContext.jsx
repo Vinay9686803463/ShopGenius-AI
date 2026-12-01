@@ -66,17 +66,23 @@ export function AuthProvider({ children }) {
     }
   }, [])
 
-  const addProduct = useCallback(async (rawProduct) => {
+  const addProduct = useCallback(async (rawProduct, quantity = 1, variant = null) => {
     const product = normalizeProduct(rawProduct)
+    const qty = Math.max(1, Number(quantity) || 1)
     if (user && /^[a-f\d]{24}$/i.test(product.id)) {
-      const data = await api('/cart', { method: 'POST', body: jsonBody({ productId: product.id, quantity: 1 }) })
+      const payload = { productId: product.id, quantity: qty }
+      if (variant && typeof variant === 'object') {
+        if (variant.id) payload.variantId = variant.id
+        if (variant.attributes) payload.selectedOptions = variant.attributes
+      } else if (typeof variant === 'string' && variant) payload.variant = variant
+      const data = await api('/cart', { method: 'POST', body: jsonBody(payload) })
       setCart([...normalizeCart(data.cart), ...guestCart()])
       return
     }
     setCart((current) => {
-      const next = current.some((item) => item.id === product.id)
-        ? current.map((item) => item.id === product.id ? { ...item, qty: item.qty + 1 } : item)
-        : [...current, { ...product, qty: 1 }]
+      const next = current.some((item) => item.id === product.id && JSON.stringify(item.variant || '') === JSON.stringify(variant || ''))
+        ? current.map((item) => item.id === product.id && JSON.stringify(item.variant || '') === JSON.stringify(variant || '') ? { ...item, qty: item.qty + qty } : item)
+        : [...current, { ...product, qty, variant: variant || '' }]
       storeGuestCart(next.filter((item) => !item.lineId))
       return next
     })
