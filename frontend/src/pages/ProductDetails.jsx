@@ -19,6 +19,7 @@ export default function ProductDetails({ product: initialProduct, onBack, onAddT
   const [zoomed, setZoomed] = useState(false)
   const [quantity, setQuantity] = useState(1)
   const [selectedAttributes, setSelectedAttributes] = useState({})
+  const [preferredImageType, setPreferredImageType] = useState(null)
   const [reviews, setReviews] = useState([])
   const [distribution, setDistribution] = useState([])
   const [reviewSort, setReviewSort] = useState('newest')
@@ -36,6 +37,7 @@ export default function ProductDetails({ product: initialProduct, onBack, onAddT
         setProduct(normalized)
         setActiveImage(0)
         setSelectedAttributes({})
+        setPreferredImageType(null)
         setQuantity(1)
       })
       .catch((err) => { if (alive) setError(err.message) })
@@ -94,9 +96,28 @@ export default function ProductDetails({ product: initialProduct, onBack, onAddT
     ? Object.keys(product.colorImages).find((key) => String(key).trim().toLowerCase() === String(selectedColor).trim().toLowerCase())
     : null
   const colorImage = colorImageKey ? product.colorImages[colorImageKey] : null
-  const images = colorImage
-    ? [colorImage, ...((selectedVariant?.images?.length ? selectedVariant.images : product?.images) || []).filter((image) => image !== colorImage)]
-    : ((selectedVariant?.images?.length ? selectedVariant.images : product?.images) || [])
+
+  const capacityKey = Object.keys(selectedAttributes).find((key) => /capacity/i.test(key))
+  const selectedCapacity = capacityKey ? selectedAttributes[capacityKey] : null
+  const capacityImageKey = selectedCapacity && product?.capacityImages && typeof product.capacityImages === 'object'
+    ? Object.keys(product.capacityImages).find((key) => String(key).trim().toLowerCase() === String(selectedCapacity).trim().toLowerCase())
+    : null
+  const capacityImage = capacityImageKey ? product.capacityImages[capacityImageKey] : null
+
+  const variantImages = selectedVariant?.images?.length ? selectedVariant.images : null
+  const preferredImage = variantImages
+    ? variantImages[0]
+    : preferredImageType === 'color'
+      ? (colorImage || capacityImage)
+      : preferredImageType === 'capacity'
+        ? (capacityImage || colorImage)
+        : (capacityImage || colorImage)
+
+  const images = variantImages
+    ? variantImages
+    : preferredImage
+      ? [preferredImage, ...((product?.images) || []).filter((image) => image !== preferredImage)]
+      : ((product?.images) || [])
   const gallery = images.length ? images : (product?.images || [])
   const needsVariantSelection = variants.length > 0
   const variantReady = !needsVariantSelection || !!selectedVariant
@@ -206,7 +227,7 @@ export default function ProductDetails({ product: initialProduct, onBack, onAddT
                       key={value}
                       className={`${selectedAttributes[key] === value ? 'selected' : ''} ${available ? '' : 'unavailable'}`}
                       disabled={!available}
-                      onClick={() => setSelectedAttributes((current) => ({ ...current, [key]: value }))}
+                      onClick={() => { setSelectedAttributes((current) => ({ ...current, [key]: value })); if (/color/i.test(key)) setPreferredImageType('color'); else if (/capacity/i.test(key)) setPreferredImageType('capacity') }}
                     >
                       {value}
                     </button>
