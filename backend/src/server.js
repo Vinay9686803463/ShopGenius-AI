@@ -1,5 +1,6 @@
 import 'dotenv/config'
 import { connectDatabase } from './config/db.js'
+import mongoose from 'mongoose'
 import { processDueNotifications } from './services/email.js'
 import app from './app.js'
 
@@ -19,6 +20,9 @@ async function runEmailRetryWorker() {
   retryWorkerBusy = true
 
   try {
+    if (mongoose.connection.readyState !== 1) {
+      await connectDatabase()
+    }
     const result = await processDueNotifications()
     if (result.processed > 0) {
       console.log(`Email retry worker processed ${result.processed} notification(s).`)

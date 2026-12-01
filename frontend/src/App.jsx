@@ -3,6 +3,7 @@ import { ArrowRight, Check, ChevronDown, Search, ShoppingBag, SlidersHorizontal,
 import products from './data/products'
 import { api } from './services/api'
 import { useAuth } from './context/useAuth'
+import { ThemeProvider } from './context/ThemeContext.jsx'
 import Navbar from './components/Navbar'
 import AuthModal from './components/AuthModal'
 import AccountPanel from './pages/AccountPanel'
@@ -13,10 +14,11 @@ import ProductCard from './components/ProductCard'
 import Sidebar from './components/Sidebar'
 import AIChatbot from './components/AIChatbot'
 import './App.css'
+import './theme.css'
 
 const money = (amount) => new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR', minimumFractionDigits: 2 }).format(amount)
 
-function App() {
+function AppContent() {
   const { user, cart, addProduct, updateQuantity, removeProduct, reloadServerCart, authReady } = useAuth()
   const [catalogue, setCatalogue] = useState(products)
   const [query, setQuery] = useState('')
@@ -102,4 +104,6 @@ function App() {
   </div>
 }
 
-export default App
+export default function App() {
+  return <ThemeProvider><AppContent /></ThemeProvider>
+}

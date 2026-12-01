@@ -8,6 +8,35 @@
     <link rel="apple-touch-icon" sizes="180x180" href="/shopping-bag-180.png" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="theme-color" content="#f7f4ee" />
+    <script>
+      // Apply the saved theme before the first paint to avoid a flash of the wrong theme.
+      // One shared preference drives both the storefront and the admin portal.
+      (function () {
+        try {
+          var stored = localStorage.getItem('shopgenius-theme')
+          if (stored !== 'light' && stored !== 'dark') {
+            var legacyKeys = ['shopgenius-customer-theme', 'shopgenius-admin-theme']
+            for (var index = 0; index < legacyKeys.length; index += 1) {
+              var legacy = localStorage.getItem(legacyKeys[index])
+              if (legacy === 'light' || legacy === 'dark') {
+                stored = legacy
+                localStorage.setItem('shopgenius-theme', legacy)
+                break
+              }
+            }
+          }
+          var theme = stored === 'light' || stored === 'dark'
+            ? stored
+            : (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light')
+          document.documentElement.dataset.theme = theme
+          document.documentElement.style.colorScheme = theme
+          document.documentElement.style.background = theme === 'dark' ? '#0f1317' : '#f7f4ee'
+          var meta = document.querySelector('meta[name="theme-color"]')
+          if (meta) meta.setAttribute('content', theme === 'dark' ? '#0f1317' : '#f7f4ee')
+        } catch (error) { /* Keep the default light theme if storage is unavailable. */ }
+      })()
+    </script>
+
     <meta name="description" content="Useful finds for everyday life from ShopGenius AI" />
     <title>ShopGenius AI — Useful finds for everyday life</title>
   </head>
