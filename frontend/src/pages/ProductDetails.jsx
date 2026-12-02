@@ -10,6 +10,17 @@ function attributeEntries(variant) {
   return Object.entries(variant.attributes || {})
 }
 
+function findMappedImage(mapping, value) {
+  if (!mapping || typeof mapping !== 'object' || !value) return null
+  const key = Object.keys(mapping).find((item) => String(item).trim().toLowerCase() === String(value).trim().toLowerCase())
+  return key ? mapping[key] : null
+}
+
+function selectedAttribute(selectedAttributes, predicate) {
+  const entry = Object.entries(selectedAttributes || {}).find(([key]) => predicate(String(key)))
+  return entry ? entry[1] : null
+}
+
 export default function ProductDetails({ product: initialProduct, onBack, onAddToCart, onBuyNow, onViewProduct, wished, onWishlist }) {
   const { user } = useAuth()
   const [product, setProduct] = useState(initialProduct ? normalizeProduct(initialProduct) : null)
@@ -64,24 +75,29 @@ export default function ProductDetails({ product: initialProduct, onBack, onAddT
     return () => { alive = false }
   }, [product?.id, product?.category, reviewSort])
 
-  const variants = useMemo(() => (Array.isArray(product?.variants) ? product.variants : []), [product])
+  const variants = useMemo(() => (Array.isArray(product?.variants) ? product.variants.filter((variant) => variant.active !== false) : []), [product])
   const attributeGroups = useMemo(() => {
-    const groups = {}
+    const groups = new Map()
     for (const variant of variants) {
       for (const [rawKey, rawValue] of attributeEntries(variant)) {
         const key = String(rawKey || '').trim()
         const value = String(rawValue || '').trim()
         if (!key || !value) continue
-        if (!groups[key]) groups[key] = new Map()
-        groups[key].set(value.toLowerCase(), value)
+        const normalizedKey = key.toLowerCase()
+        if (!groups.has(normalizedKey)) groups.set(normalizedKey, { key, values: new Map() })
+        groups.get(normalizedKey).values.set(value.toLowerCase(), value)
       }
     }
-    return Object.fromEntries(Object.entries(groups).map(([key, values]) => [key, [...values.values()]]))
+    return Object.fromEntries([...groups.values()].map(({ key, values }) => [key, [...values.values()]]))
   }, [variants])
 
   const selectedVariant = useMemo(() => {
     if (!variants.length) return null
-    return variants.find((variant) => attributeEntries(variant).every(([key, value]) => String(selectedAttributes[String(key).trim()] || '').trim().toLowerCase() === String(value || '').trim().toLowerCase())) || null
+    const selectedValue = (key) => {
+      const match = Object.keys(selectedAttributes).find((item) => item.trim().toLowerCase() === String(key).trim().toLowerCase())
+      return match ? selectedAttributes[match] : ''
+    }
+    return variants.find((variant) => attributeEntries(variant).every(([key, value]) => String(selectedValue(key)).trim().toLowerCase() === String(value || '').trim().toLowerCase())) || null
   }, [variants, selectedAttributes])
 
   const displayPrice = selectedVariant?.pricePaise != null ? selectedVariant.pricePaise / 100 : product?.price
@@ -90,37 +106,49 @@ export default function ProductDetails({ product: initialProduct, onBack, onAddT
   const discount = displayCompare && displayPrice && displayCompare > displayPrice
     ? Math.round((1 - displayPrice / displayCompare) * 100)
     : 0
-  const colorKey = Object.keys(selectedAttributes).find((key) => /color/i.test(key))
-  const selectedColor = colorKey ? selectedAttributes[colorKey] : null
-  const colorImageKey = selectedColor && product?.colorImages && typeof product.colorImages === 'object'
-    ? Object.keys(product.colorImages).find((key) => String(key).trim().toLowerCase() === String(selectedColor).trim().toLowerCase())
-    : null
-  const colorImage = colorImageKey ? product.colorImages[colorImageKey] : null
+  const selectedSize = selectedAttribute(selectedAttributes, (key) => /size/i.test(key))
+  const selectedColor = selectedAttribute(selectedAttributes, (key) => /color/i.test(key) && !/frame|lens/i.test(key))
+  const selectedCapacity = selectedAttribute(selectedAttributes, (key) => /capacity/i.test(key))
+  const selectedFrameColor = selectedAttribute(selectedAttributes, (key) => /frame.*color/i.test(key))
+  const selectedLensColor = selectedAttribute(selectedAttributes, (key) => /lens.*color/i.test(key))
 
-  const capacityKey = Object.keys(selectedAttributes).find((key) => /capacity/i.test(key))
-  const selectedCapacity = capacityKey ? selectedAttributes[capacityKey] : null
-  const capacityImageKey = selectedCapacity && product?.capacityImages && typeof product.capacityImages === 'object'
-    ? Object.keys(product.capacityImages).find((key) => String(key).trim().toLowerCase() === String(selectedCapacity).trim().toLowerCase())
-    : null
-  const capacityImage = capacityImageKey ? product.capacityImages[capacityImageKey] : null
+  const sizeImage = findMappedImage(product?.sizeImages, selectedSize)
+  const colorImage = findMappedImage(product?.colorImages, selectedColor)
+  const capacityImage = findMappedImage(product?.capacityImages, selectedCapacity)
+  const frameColorImage = findMappedImage(product?.frameColorImages, selectedFrameColor)
+  const lensColorImage = findMappedImage(product?.lensColorImages, selectedLensColor)
 
-  const variantImages = selectedVariant?.images?.length ? selectedVariant.images : null
-  const preferredImage = variantImages
-    ? variantImages[0]
-    : preferredImageType === 'color'
-      ? (colorImage || capacityImage)
-      : preferredImageType === 'capacity'
-        ? (capacityImage || colorImage)
-        : (capacityImage || colorImage)
-
-  const images = variantImages
-    ? variantImages
-    : preferredImage
-      ? [preferredImage, ...((product?.images) || []).filter((image) => image !== preferredImage)]
-      : ((product?.images) || [])
-  const gallery = images.length ? images : (product?.images || [])
+  const mappedImages = [
+    { type: 'frameColor', image: frameColorImage },
+    { type: 'lensColor', image: lensColorImage },
+    { type: 'color', image: colorImage },
+    { type: 'size', image: sizeImage },
+    { type: 'capacity', image: capacityImage },
+  ].filter((entry) => entry.image)
+  const preferredMappedImage = mappedImages.find((entry) => entry.type === preferredImageType)?.image || null
+  const orderedMappedImages = preferredMappedImage
+    ? [preferredMappedImage, ...mappedImages.map((entry) => entry.image).filter((image) => image !== preferredMappedImage)]
+    : mappedImages.map((entry) => entry.image)
+  const variantImages = selectedVariant?.images?.length ? selectedVariant.images : []
+  const imageSequence = preferredMappedImage
+    ? [...orderedMappedImages, ...variantImages]
+    : [...variantImages, ...orderedMappedImages]
+  const gallery = [...new Set([...imageSequence, ...((product?.images) || [])])]
   const needsVariantSelection = variants.length > 0
   const variantReady = !needsVariantSelection || !!selectedVariant
+
+  const chooseAttribute = (key, value) => {
+    setSelectedAttributes((current) => {
+      const next = Object.fromEntries(Object.entries(current).filter(([item]) => item.trim().toLowerCase() !== key.trim().toLowerCase()))
+      return { ...next, [key]: value }
+    })
+    setActiveImage(0)
+    if (/frame.*color/i.test(key)) setPreferredImageType('frameColor')
+    else if (/lens.*color/i.test(key)) setPreferredImageType('lensColor')
+    else if (/color/i.test(key)) setPreferredImageType('color')
+    else if (/size/i.test(key)) setPreferredImageType('size')
+    else if (/capacity/i.test(key)) setPreferredImageType('capacity')
+  }
 
   const handleAddToCart = async () => {
     if (!variantReady) {
@@ -221,13 +249,20 @@ export default function ProductDetails({ product: initialProduct, onBack, onAddT
               <div className="variant-group-head"><b>{key}</b>{selectedAttributes[key] && <span>{selectedAttributes[key]}</span>}</div>
               <div className="variant-options">
                 {values.map((value) => {
-                  const available = variants.some((variant) => attributeEntries(variant).some(([k, v]) => k === key && v === value) && Number(variant.stock || 0) > 0)
+                  const candidateSelections = { ...selectedAttributes, [key]: value }
+                  const available = variants.some((variant) => {
+                    const matchesSelection = attributeEntries(variant).every(([attributeKey, attributeValue]) => {
+                      const selectedKey = Object.keys(candidateSelections).find((item) => item.trim().toLowerCase() === attributeKey.trim().toLowerCase())
+                      return !selectedKey || String(candidateSelections[selectedKey]).trim().toLowerCase() === String(attributeValue).trim().toLowerCase()
+                    })
+                    return matchesSelection && Number(variant.stock || 0) > 0
+                  })
                   return (
                     <button
                       key={value}
                       className={`${selectedAttributes[key] === value ? 'selected' : ''} ${available ? '' : 'unavailable'}`}
                       disabled={!available}
-                      onClick={() => { setSelectedAttributes((current) => ({ ...current, [key]: value })); if (/color/i.test(key)) setPreferredImageType('color'); else if (/capacity/i.test(key)) setPreferredImageType('capacity') }}
+                      onClick={() => chooseAttribute(key, value)}
                     >
                       {value}
                     </button>
