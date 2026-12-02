@@ -107,32 +107,47 @@ export default function ProductDetails({ product: initialProduct, onBack, onAddT
   const selectedSize = selectedAttribute(selectedAttributes, (key) => /size/i.test(key))
   const selectedColor = selectedAttribute(selectedAttributes, (key) => /color/i.test(key) && !/frame|lens/i.test(key))
   const selectedCapacity = selectedAttribute(selectedAttributes, (key) => /capacity/i.test(key))
+  const selectedConnectivity = selectedAttribute(selectedAttributes, (key) => /connectivity/i.test(key))
+  const selectedNoiseCancellation = selectedAttribute(selectedAttributes, (key) => /noise.*cancellation/i.test(key))
   const selectedFrameColor = selectedAttribute(selectedAttributes, (key) => /frame.*color/i.test(key))
   const selectedLensColor = selectedAttribute(selectedAttributes, (key) => /lens.*color/i.test(key))
+  const selectedStrapType = selectedAttribute(selectedAttributes, (key) => /strap/i.test(key))
   const sizeImage = findMappedImage(product?.sizeImages, selectedSize)
   const colorImage = findMappedImage(product?.colorImages, selectedColor)
+  const connectivityImage = findMappedImage(product?.connectivityImages, selectedConnectivity)
+  const noiseCancellationImage = findMappedImage(product?.noiseCancellationImages, selectedNoiseCancellation)
   const capacityImage = findMappedImage(product?.capacityImages, selectedCapacity)
   const frameColorImage = findMappedImage(product?.frameColorImages, selectedFrameColor)
   const lensColorImage = findMappedImage(product?.lensColorImages, selectedLensColor)
+  const strapTypeImage = findMappedImage(product?.strapTypeImages, selectedStrapType)
 
-  // Image priority: exact selected Size + Color variant image, then selected Color image,
-  // then selected Size image, then the existing product gallery/default image.
+  // Image priority: variant image, then selected Color, then selected Connectivity,
+  // then selected Noise Cancellation, then selected Size image, then the existing product gallery/default image.
   const mappedImages = [
     { type: 'color', image: colorImage },
+    { type: 'connectivity', image: connectivityImage },
+    { type: 'noiseCancellation', image: noiseCancellationImage },
     { type: 'size', image: sizeImage },
+    { type: 'capacity', image: capacityImage },
     { type: 'frameColor', image: frameColorImage },
     { type: 'lensColor', image: lensColorImage },
-    { type: 'capacity', image: capacityImage },
+    { type: 'strapType', image: strapTypeImage },
   ].filter((entry) => entry.image)
-  const hasColorCapacitySelection = Boolean(selectedColor && selectedCapacity && !selectedFrameColor && !selectedLensColor)
-  const orderedMappedImages = hasColorCapacitySelection
-    ? [colorImage, capacityImage, sizeImage, frameColorImage, lensColorImage].filter(Boolean)
-    : mappedImages.map((entry) => entry.image)
+  const hasColorConnectivityNoiseSelection = Boolean(selectedColor && selectedConnectivity && selectedNoiseCancellation)
+  const hasStrapTypeAttribute = Object.keys(attributeGroups).some((key) => /strap/i.test(key))
+  const orderedMappedImages = hasStrapTypeAttribute
+    ? [
+        ...mappedImages.filter((entry) => entry.type === 'color').map((entry) => entry.image),
+        ...mappedImages.filter((entry) => entry.type === 'strapType').map((entry) => entry.image),
+        ...mappedImages.filter((entry) => entry.type !== 'color' && entry.type !== 'strapType').map((entry) => entry.image),
+      ]
+    : hasColorConnectivityNoiseSelection
+      ? [colorImage, connectivityImage, noiseCancellationImage].filter(Boolean)
+      : mappedImages.map((entry) => entry.image)
   const variantImages = selectedVariant?.images?.length ? selectedVariant.images : []
-  const imageSequence = [
-    ...variantImages,
-    ...orderedMappedImages.filter((image) => !variantImages.includes(image)),
-  ]
+  const imageSequence = variantImages.length
+    ? [...variantImages, ...orderedMappedImages.filter((image) => !variantImages.includes(image))]
+    : orderedMappedImages
   const gallery = [...new Set([...imageSequence, ...((product?.images) || [])])]
   const needsVariantSelection = variants.length > 0
   const variantReady = !needsVariantSelection || !!selectedVariant
