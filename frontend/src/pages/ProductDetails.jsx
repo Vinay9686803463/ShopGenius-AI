@@ -30,7 +30,6 @@ export default function ProductDetails({ product: initialProduct, onBack, onAddT
   const [zoomed, setZoomed] = useState(false)
   const [quantity, setQuantity] = useState(1)
   const [selectedAttributes, setSelectedAttributes] = useState({})
-  const [preferredImageType, setPreferredImageType] = useState(null)
   const [reviews, setReviews] = useState([])
   const [distribution, setDistribution] = useState([])
   const [reviewSort, setReviewSort] = useState('newest')
@@ -48,7 +47,6 @@ export default function ProductDetails({ product: initialProduct, onBack, onAddT
         setProduct(normalized)
         setActiveImage(0)
         setSelectedAttributes({})
-        setPreferredImageType(null)
         setQuantity(1)
       })
       .catch((err) => { if (alive) setError(err.message) })
@@ -111,43 +109,41 @@ export default function ProductDetails({ product: initialProduct, onBack, onAddT
   const selectedCapacity = selectedAttribute(selectedAttributes, (key) => /capacity/i.test(key))
   const selectedFrameColor = selectedAttribute(selectedAttributes, (key) => /frame.*color/i.test(key))
   const selectedLensColor = selectedAttribute(selectedAttributes, (key) => /lens.*color/i.test(key))
-
   const sizeImage = findMappedImage(product?.sizeImages, selectedSize)
   const colorImage = findMappedImage(product?.colorImages, selectedColor)
   const capacityImage = findMappedImage(product?.capacityImages, selectedCapacity)
   const frameColorImage = findMappedImage(product?.frameColorImages, selectedFrameColor)
   const lensColorImage = findMappedImage(product?.lensColorImages, selectedLensColor)
 
+  // Image priority: exact selected Size + Color variant image, then selected Color image,
+  // then selected Size image, then the existing product gallery/default image.
   const mappedImages = [
-    { type: 'frameColor', image: frameColorImage },
-    { type: 'lensColor', image: lensColorImage },
     { type: 'color', image: colorImage },
     { type: 'size', image: sizeImage },
+    { type: 'frameColor', image: frameColorImage },
+    { type: 'lensColor', image: lensColorImage },
     { type: 'capacity', image: capacityImage },
   ].filter((entry) => entry.image)
-  const preferredMappedImage = mappedImages.find((entry) => entry.type === preferredImageType)?.image || null
-  const orderedMappedImages = preferredMappedImage
-    ? [preferredMappedImage, ...mappedImages.map((entry) => entry.image).filter((image) => image !== preferredMappedImage)]
+  const hasColorCapacitySelection = Boolean(selectedColor && selectedCapacity && !selectedFrameColor && !selectedLensColor)
+  const orderedMappedImages = hasColorCapacitySelection
+    ? [colorImage, capacityImage, sizeImage, frameColorImage, lensColorImage].filter(Boolean)
     : mappedImages.map((entry) => entry.image)
   const variantImages = selectedVariant?.images?.length ? selectedVariant.images : []
-  const imageSequence = preferredMappedImage
-    ? [...orderedMappedImages, ...variantImages]
-    : [...variantImages, ...orderedMappedImages]
+  const imageSequence = [
+    ...variantImages,
+    ...orderedMappedImages.filter((image) => !variantImages.includes(image)),
+  ]
   const gallery = [...new Set([...imageSequence, ...((product?.images) || [])])]
   const needsVariantSelection = variants.length > 0
   const variantReady = !needsVariantSelection || !!selectedVariant
 
   const chooseAttribute = (key, value) => {
+    // Changing one attribute (e.g. Size) never resets the other attributes (e.g. Color).
     setSelectedAttributes((current) => {
       const next = Object.fromEntries(Object.entries(current).filter(([item]) => item.trim().toLowerCase() !== key.trim().toLowerCase()))
       return { ...next, [key]: value }
     })
     setActiveImage(0)
-    if (/frame.*color/i.test(key)) setPreferredImageType('frameColor')
-    else if (/lens.*color/i.test(key)) setPreferredImageType('lensColor')
-    else if (/color/i.test(key)) setPreferredImageType('color')
-    else if (/size/i.test(key)) setPreferredImageType('size')
-    else if (/capacity/i.test(key)) setPreferredImageType('capacity')
   }
 
   const handleAddToCart = async () => {
