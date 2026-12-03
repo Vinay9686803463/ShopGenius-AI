@@ -121,8 +121,8 @@ export default function ProductDetails({ product: initialProduct, onBack, onAddT
   const lensColorImage = findMappedImage(product?.lensColorImages, selectedLensColor)
   const strapTypeImage = findMappedImage(product?.strapTypeImages, selectedStrapType)
 
-  // Image priority: variant image, then selected Color, then selected Connectivity,
-  // then selected Noise Cancellation, then selected Size image, then the existing product gallery/default image.
+  // Keep the selected attribute images separate from the product gallery so each
+  // color can become the main image without replacing general product photography.
   const mappedImages = [
     { type: 'color', image: colorImage },
     { type: 'connectivity', image: connectivityImage },
@@ -148,7 +148,11 @@ export default function ProductDetails({ product: initialProduct, onBack, onAddT
   const imageSequence = variantImages.length
     ? [...variantImages, ...orderedMappedImages.filter((image) => !variantImages.includes(image))]
     : orderedMappedImages
-  const gallery = [...new Set([...imageSequence, ...((product?.images) || [])])]
+  const gallery = [...new Set([
+    ...(selectedColor && colorImage ? [colorImage] : []),
+    ...imageSequence,
+    ...((product?.images) || []),
+  ])]
   const needsVariantSelection = variants.length > 0
   const variantReady = !needsVariantSelection || !!selectedVariant
 
