@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react'
 import { ArrowLeft, Heart, ShoppingBag, Truck, RotateCcw, ShieldCheck, ZoomIn } from 'lucide-react'
-import { api, money, normalizeProduct } from '../services/api'
+import { api, money, normalizeProduct, productImageUrl } from '../services/api'
 import { useAuth } from '../context/useAuth'
 import './ProductDetails.css'
 
@@ -64,14 +64,20 @@ export default function ProductDetails({ product: initialProduct, onBack, onAddT
         setDistribution(dist || [])
       })
       .catch(() => {})
-    api(`/products?category=${encodeURIComponent(product.category)}&limit=8`)
+    return () => { alive = false }
+  }, [product?.id, reviewSort])
+
+  useEffect(() => {
+    if (!product?.id) return
+    let alive = true
+    api(`/products?view=listing&category=${encodeURIComponent(product.category)}&limit=8`)
       .then(({ items }) => {
         if (!alive) return
         setRelated((items || []).map(normalizeProduct).filter((item) => item.id !== product.id).slice(0, 6))
       })
       .catch(() => {})
     return () => { alive = false }
-  }, [product?.id, product?.category, reviewSort])
+  }, [product?.id, product?.category])
 
   const variants = useMemo(() => (Array.isArray(product?.variants) ? product.variants.filter((variant) => variant.active !== false) : []), [product])
   const attributeGroups = useMemo(() => {
@@ -229,13 +235,13 @@ export default function ProductDetails({ product: initialProduct, onBack, onAddT
       <div className="product-details-grid">
         <div className="product-gallery">
           <div className={`product-gallery-main ${zoomed ? 'zoomed' : ''}`} onMouseEnter={() => setZoomed(true)} onMouseLeave={() => setZoomed(false)}>
-            {gallery[activeImage] ? <img src={gallery[activeImage]} alt={product.name} /> : <ShoppingBag size={64} strokeWidth={1} />}
+            {gallery[activeImage] ? <img src={productImageUrl(gallery[activeImage], 1200)} alt={product.name} width="1200" height="1200" fetchPriority="high" decoding="async" /> : <ShoppingBag size={64} strokeWidth={1} />}
           </div>
           {gallery.length > 1 && (
             <div className="product-gallery-thumbs">
               {gallery.map((image, index) => (
                 <button key={`${image}-${index}`} className={index === activeImage ? 'active' : ''} onClick={() => setActiveImage(index)}>
-                  <img src={image} alt="" />
+                  <img src={productImageUrl(image, 160)} alt="" width="160" height="160" loading="lazy" decoding="async" />
                 </button>
               ))}
             </div>
@@ -340,7 +346,7 @@ export default function ProductDetails({ product: initialProduct, onBack, onAddT
         <div className="product-related-grid">
           {related.map((item) => (
             <button key={item.id} className="product-related-card" onClick={() => onViewProduct ? onViewProduct(item) : onBack()}>
-              <span>{item.images?.[0] ? <img src={item.images[0]} alt={item.name} /> : <ShoppingBag size={24} />}</span>
+              <span>{item.images?.[0] ? <img src={productImageUrl(item.images[0], 320)} alt={item.name} width="320" height="320" loading="lazy" decoding="async" /> : <ShoppingBag size={24} />}</span>
               <b>{item.name}</b>
               <small>{money(item.price)}</small>
             </button>

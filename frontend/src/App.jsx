@@ -1,27 +1,29 @@
-import { useEffect, useMemo, useState } from 'react'
+import { lazy, Suspense, useCallback, useEffect, useMemo, useState } from 'react'
 import { ArrowRight, Check, ChevronDown, Search, ShoppingBag, SlidersHorizontal, Package, X } from 'lucide-react'
 import products from './data/products'
-import { api } from './services/api'
+import { api, productImageUrl } from './services/api'
 import { useAuth } from './context/useAuth'
 import { ThemeProvider } from './context/ThemeContext.jsx'
 import Navbar from './components/Navbar'
-import AuthModal from './components/AuthModal'
-import AccountPanel from './pages/AccountPanel'
-import Checkout from './pages/Checkout'
-import AdminWorkspace from './pages/AdminWorkspace'
-import LoadingState from './components/LoadingState'
 import ProductCard from './components/ProductCard'
-import ProductDetails from './pages/ProductDetails'
 import Sidebar from './components/Sidebar'
 import AIChatbot from './components/AIChatbot'
 import './App.css'
+import './performance.css'
 import './theme.css'
 
 const money = (amount) => new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR', minimumFractionDigits: 2 }).format(amount)
+const AuthModal = lazy(() => import('./components/AuthModal'))
+const AccountPanel = lazy(() => import('./pages/AccountPanel'))
+const Checkout = lazy(() => import('./pages/Checkout'))
+const AdminWorkspace = lazy(() => import('./pages/AdminWorkspace'))
+const ProductDetails = lazy(() => import('./pages/ProductDetails'))
 
 function AppContent() {
-  const { user, cart, addProduct, updateQuantity, removeProduct, reloadServerCart, authReady } = useAuth()
+  const { user, cart, addProduct, updateQuantity, removeProduct, reloadServerCart } = useAuth()
   const [catalogue, setCatalogue] = useState(products)
+  const [catalogueLoading, setCatalogueLoading] = useState(true)
+  const [catalogueError, setCatalogueError] = useState('')
   const [query, setQuery] = useState('')
   const [category, setCategory] = useState('All products')
   const [sort, setSort] = useState('Featured')
@@ -47,8 +49,11 @@ function AppContent() {
   }, [])
   useEffect(() => { localStorage.setItem('shopgenius-wishlist', JSON.stringify(wishlist)) }, [wishlist])
   useEffect(() => { const h = (e) => setActiveProduct(e.detail); window.addEventListener('shopgenius-open-product', h); return () => window.removeEventListener('shopgenius-open-product', h) }, [])
-  useEffect(() => {
-    api('/products?limit=100').then(({ items }) => {
+  const loadCatalogue = useCallback(async () => {
+    setCatalogueLoading(true)
+    setCatalogueError('')
+    try {
+      const { items } = await api('/products?view=listing&limit=100&page=1')
       if (items?.length) setCatalogue(items.map((item) => ({
         ...item,
         id: item._id,
@@ -58,8 +63,13 @@ function AppContent() {
         reviews: item.reviewCount,
         stock: item.stock,
       })))
-    }).catch(() => {})
+    } catch (error) {
+      setCatalogueError(error.message)
+    } finally {
+      setCatalogueLoading(false)
+    }
   }, [])
+  useEffect(() => { Promise.resolve().then(loadCatalogue) }, [loadCatalogue])
   const visible = useMemo(() => {
     let list = catalogue.filter((p) => (category === 'All products' || p.category === category) && p.price <= maxPrice && (!availableOnly || p.stock > 0) && (!wishlistOnly || wishlist.includes(p.id)) && `${p.name} ${p.category}`.toLowerCase().includes(query.toLowerCase()))
     if (sort === 'Price: low to high') list = [...list].sort((a,b) => a.price-b.price)
@@ -67,12 +77,13 @@ function AppContent() {
     if (sort === 'Top rated') list = [...list].sort((a,b) => b.rating-a.rating)
     return list
   }, [availableOnly, catalogue, category, maxPrice, query, sort, wishlist, wishlistOnly])
-  const add = async (product, quantity = 1, variant = null) => { try { await addProduct(product, quantity, variant); setToast(`${product.name} added to bag`) } catch (error) { setToast(error.message) } setTimeout(() => setToast(''), 2600) }
-  const changeQuantity = async (item, quantity) => { try { await updateQuantity(item, quantity) } catch (error) { setToast(error.message); setTimeout(() => setToast(''), 2600) } }
-  const removeFromCart = async (item) => { try { await removeProduct(item) } catch (error) { setToast(error.message); setTimeout(() => setToast(''), 2600) } }
-  if (!authReady) return <LoadingState message="Please wait, loading your account..." />
-  if (!user) return <div className="auth-page"><AuthModal initialMode="login" onClose={() => {}} /></div>
-  if (admin) return user?.role === 'admin' ? <AdminWorkspace onBack={() => setAdmin(false)} /> : <div className="admin-gate"><p>Administrator sign-in is required.</p><button className="checkout-btn" onClick={()=>setAdmin(false)}>Return to storefront</button></div>
+  const add = useCallback(async (product, quantity = 1, variant = null) => { try { await addProduct(product, quantity, variant); setToast(`${product.name} added to bag`) } catch (error) { setToast(error.message) } setTimeout(() => setToast(''), 2600) }, [addProduct])
+  const changeQuantity = useCallback(async (item, quantity) => { try { await updateQuantity(item, quantity) } catch (error) { setToast(error.message); setTimeout(() => setToast(''), 2600) } }, [updateQuantity])
+  const removeFromCart = useCallback(async (item) => { try { await removeProduct(item) } catch (error) { setToast(error.message); setTimeout(() => setToast(''), 2600) } }, [removeProduct])
+  const toggleWishlist = useCallback((id) => setWishlist((old) => old.includes(id) ? old.filter((item) => item !== id) : [...old, id]), [])
+  const handleBuyNow = useCallback(async (product, quantity, variant) => { await add(product, quantity, variant); setShowCart(false); if (user) setShowCheckout(true); else setAuthMode('login') }, [add, user])
+  const handleProductWishlist = useCallback(() => { if (activeProduct) toggleWishlist(activeProduct.id) }, [activeProduct, toggleWishlist])
+  if (admin) return user?.role === 'admin' ? <Suspense fallback={<div role="status" className="section-loading">Loading admin workspace…</div>}><AdminWorkspace onBack={() => setAdmin(false)} /></Suspense> : <div className="admin-gate"><p>Administrator sign-in is required.</p><button className="checkout-btn" onClick={()=>setAdmin(false)}>Return to storefront</button></div>
   return <div className="app-shell">
     <div className="announcement">Free delivery on orders over <b>₹1,999</b></div>
     <Navbar query={query} setQuery={setQuery} cartCount={cart.reduce((sum, item) => sum + item.qty, 0)} onCart={() => setShowCart(true)} onAdmin={() => user?.role === 'admin' ? setAdmin(true) : user ? setToast('This account does not have administrator access.') : setAuthMode('login')} onAccount={() => user ? setShowAccount(true) : setAuthMode('login')} user={user} wishlistActive={wishlistOnly} onWishlist={() => {setWishlistOnly((old) => !old); document.getElementById('catalogue')?.scrollIntoView({behavior:'smooth'})}} />
@@ -92,17 +103,18 @@ function AppContent() {
       </div></section>
       <div className="trust-row"><span>Thoughtful everyday picks</span><span><i>↗</i> Free delivery over ₹1,999</span><span>Easy 7-day returns</span></div>
       <section className="collection-intro" id="catalogue"><div><p className="eyebrow">SHOP THE COLLECTION</p><h2>Find something <em>useful.</em></h2></div><p>Browse everyday products for home, work and time out.</p></section>
-      <div className="catalogue-layout"><aside className={`filters ${mobileFilters ? 'filters-open' : ''}`}><div className="filter-head"><b>Filters</b><button onClick={() => {setCategory('All products'); setMaxPrice(10000); setQuery(''); setAvailableOnly(true); setWishlistOnly(false)}}>Clear all</button><button className="filter-close" onClick={() => setMobileFilters(false)}><X size={17}/></button></div><Sidebar category={category} setCategory={setCategory} maxPrice={maxPrice} setMaxPrice={setMaxPrice} availableOnly={availableOnly} setAvailableOnly={setAvailableOnly} products={catalogue}/></aside><section className="catalogue"><div className="catalogue-toolbar"><div><button className="mobile-filter-btn" onClick={() => setMobileFilters(true)}><SlidersHorizontal size={15}/> Filters</button><span className="result-count">{wishlistOnly?'Wishlist · ':''}Showing <b>{visible.length}</b> products</span></div><label>Sort by <select value={sort} onChange={(e) => setSort(e.target.value)}><option>Featured</option><option>Top rated</option><option>Price: low to high</option><option>Price: high to low</option></select><ChevronDown size={14}/></label></div>{visible.length ? <div className="product-grid">{visible.map((product, i) => <ProductCard key={product.id} product={product} index={i} wished={wishlist.includes(product.id)} onWishlist={() => setWishlist((old) => old.includes(product.id) ? old.filter((id) => id !== product.id) : [...old, product.id])} onAdd={() => add(product)} onOpen={() => setActiveProduct(product)}/>)}</div> : <div className="empty-results"><Search size={24}/><h3>No finds just yet</h3><p>Try another search or clear some filters.</p><button onClick={() => {setQuery(''); setCategory('All products'); setMaxPrice(10000); setAvailableOnly(true); setWishlistOnly(false)}}>Clear filters</button></div>}<div className="catalogue-bottom">You’re all caught up</div></section></div>
+      {catalogueError && <p role="alert">Live products could not be loaded: {catalogueError} <button type="button" onClick={loadCatalogue}>Retry</button></p>}
+      <div className="catalogue-layout"><aside className={`filters ${mobileFilters ? 'filters-open' : ''}`}><div className="filter-head"><b>Filters</b><button onClick={() => {setCategory('All products'); setMaxPrice(10000); setQuery(''); setAvailableOnly(true); setWishlistOnly(false)}}>Clear all</button><button className="filter-close" onClick={() => setMobileFilters(false)}><X size={17}/></button></div><Sidebar category={category} setCategory={setCategory} maxPrice={maxPrice} setMaxPrice={setMaxPrice} availableOnly={availableOnly} setAvailableOnly={setAvailableOnly} products={catalogue}/></aside><section className="catalogue"><div className="catalogue-toolbar"><div><button className="mobile-filter-btn" onClick={() => setMobileFilters(true)}><SlidersHorizontal size={15}/> Filters</button><span className="result-count">{wishlistOnly?'Wishlist · ':''}{catalogueLoading ? 'Loading products…' : <>Showing <b>{visible.length}</b> products</>}</span></div><label>Sort by <select value={sort} onChange={(e) => setSort(e.target.value)}><option>Featured</option><option>Top rated</option><option>Price: low to high</option><option>Price: high to low</option></select><ChevronDown size={14}/></label></div>{catalogueLoading ? <div className="product-grid" aria-label="Loading products">{Array.from({length: 6}, (_, i) => <div className="product-skeleton" key={i}><div/><span/><span/><span/></div>)}</div> : visible.length ? <div className="product-grid">{visible.map((product, i) => <ProductCard key={product.id} product={product} index={i} wished={wishlist.includes(product.id)} onWishlist={toggleWishlist} onAdd={add} onOpen={setActiveProduct}/>)}</div> : <div className="empty-results"><Search size={24}/><h3>No finds just yet</h3><p>Try another search or clear some filters.</p><button onClick={() => {setQuery(''); setCategory('All products'); setMaxPrice(10000); setAvailableOnly(true); setWishlistOnly(false)}}>Clear filters</button></div>}<div className="catalogue-bottom">You’re all caught up</div></section></div>
       <section className="concierge-promo"><div className="promo-icon"><Search size={20}/></div><div><p className="eyebrow">SHOPPING HELP</p><h2>Find the right <em>thing.</em></h2><p>Tell us what you need and get help narrowing down the options.</p></div><button onClick={() => window.dispatchEvent(new Event('open-shopgenius-chat'))}>Ask for help <ArrowRight size={16}/></button></section>
     </main>
     <footer className="footer"><div className="footer-brand"><span className="brand-mark"><ShoppingBag size={17}/></span> ShopGenius<span>AI</span><p>Useful finds for everyday life.</p></div><div><b>Explore</b><a href="#catalogue">Shop all</a><a href="#catalogue">New arrivals</a><a href="#catalogue">Our story</a></div><div><b>Need a hand?</b><a href="#">Shipping & returns</a><a href="#">Contact us</a><a href="#">FAQs</a></div><div className="newsletter"><b>Updates from the shop</b><p>New products and useful notes, occasionally.</p><form onSubmit={async(e) => {e.preventDefault(); const field=e.currentTarget.elements.email; try {const result=await api('/newsletter',{method:'POST',body:JSON.stringify({email:field.value})});setToast(result.message);field.value=''} catch(error){setToast(error.message)} setTimeout(() => setToast(''), 3000)}}><input name="email" type="email" placeholder="Your email address" required/><button aria-label="Subscribe"><ArrowRight size={16}/></button></form></div><div className="footer-legal">© 2026 ShopGenius AI · Demo storefront · All prices in INR <span>For everyday use</span></div></footer>
     <AIChatbot onAddToCart={add}/>
-    {showCart && <div className="overlay" onClick={() => setShowCart(false)}><aside className="cart-drawer" onClick={(e) => e.stopPropagation()}><div className="drawer-head"><div><span className="eyebrow">YOUR GOOD FINDS</span><h2>Your bag <small>({cart.reduce((sum,item) => sum+item.qty,0)})</small></h2></div><button onClick={() => setShowCart(false)}><X size={20}/></button></div>{cart.length ? <><div className="cart-items">{cart.map((item,i) => <div className="cart-item" key={item.lineId||item.id}><div className={`cart-thumb product-visual visual-${i % 6}`}>{item.images?.[0]?<img className="product-photo" src={item.images[0]} alt=""/>:<Package size={20} strokeWidth={1.25}/>}</div><div className="cart-info"><b>{item.name}</b><small>{item.category}</small>{item.variant && (typeof item.variant === 'string' ? <small className="cart-variant">{item.variant}</small> : (item.variant.attributes || item.variant.id) && <small className="cart-variant">{Object.entries(item.variant.attributes || {}).map(([key, value]) => `${key}: ${value}`).join(' · ') || item.variant.id}</small>)}<div className="cart-qty"><button onClick={() => changeQuantity(item,Math.max(1,item.qty-1))}>−</button><span>{item.qty}</span><button onClick={() => changeQuantity(item,item.qty+1)}>+</button></div></div><strong>{money(item.price * item.qty)}</strong><button className="remove-item" onClick={() => removeFromCart(item)}>Remove</button></div>)}</div><div className="cart-summary"><p><span>Subtotal</span><b>{money(cart.reduce((sum,item) => sum+item.price*item.qty,0))}</b></p><small>Shipping is calculated at checkout. Free delivery over ₹1,999.</small><button className="checkout-btn" onClick={() => {setShowCart(false); if(user) setShowCheckout(true); else {setShowCheckout(true); setAuthMode('login')}}}>Continue to checkout <ArrowRight size={16}/></button></div></> : <div className="cart-empty"><ShoppingBag size={30}/><h3>Your bag is taking a little break</h3><p>Let’s find something lovely to bring home.</p><button onClick={() => setShowCart(false)}>Browse the collection</button></div>}</aside></div>}
-    {activeProduct && <div className="product-detail-overlay" onClick={() => setActiveProduct(null)}><div className="product-detail-stop" onClick={(e) => e.stopPropagation()}><ProductDetails product={activeProduct} user={user} onBack={() => setActiveProduct(null)} onAddToCart={(p, q, v) => add(p, q, v)} onBuyNow={async (p, q, v) => { await add(p, q, v); setShowCart(false); if (user) setShowCheckout(true); else setAuthMode('login') }} onViewProduct={(p) => setActiveProduct(p)} onWishlist={() => setWishlist((old) => old.includes(activeProduct.id) ? old.filter((id) => id !== activeProduct.id) : [...old, activeProduct.id])} wished={wishlist.includes(activeProduct.id)} /></div></div>}
+    {showCart && <div className="overlay" onClick={() => setShowCart(false)}><aside className="cart-drawer" onClick={(e) => e.stopPropagation()}><div className="drawer-head"><div><span className="eyebrow">YOUR GOOD FINDS</span><h2>Your bag <small>({cart.reduce((sum,item) => sum+item.qty,0)})</small></h2></div><button onClick={() => setShowCart(false)}><X size={20}/></button></div>{cart.length ? <><div className="cart-items">{cart.map((item,i) => <div className="cart-item" key={item.lineId||item.id}><div className={`cart-thumb product-visual visual-${i % 6}`}>{item.images?.[0]?<img className="product-photo" src={productImageUrl(item.images[0], 120)} alt="" width="120" height="120" loading="lazy" decoding="async"/>:<Package size={20} strokeWidth={1.25}/>}</div><div className="cart-info"><b>{item.name}</b><small>{item.category}</small>{item.variant && (typeof item.variant === 'string' ? <small className="cart-variant">{item.variant}</small> : (item.variant.attributes || item.variant.id) && <small className="cart-variant">{Object.entries(item.variant.attributes || {}).map(([key, value]) => `${key}: ${value}`).join(' · ') || item.variant.id}</small>)}<div className="cart-qty"><button onClick={() => changeQuantity(item,Math.max(1,item.qty-1))}>−</button><span>{item.qty}</span><button onClick={() => changeQuantity(item,item.qty+1)}>+</button></div></div><strong>{money(item.price * item.qty)}</strong><button className="remove-item" onClick={() => removeFromCart(item)}>Remove</button></div>)}</div><div className="cart-summary"><p><span>Subtotal</span><b>{money(cart.reduce((sum,item) => sum+item.price*item.qty,0))}</b></p><small>Shipping is calculated at checkout. Free delivery over ₹1,999.</small><button className="checkout-btn" onClick={() => {setShowCart(false); if(user) setShowCheckout(true); else {setShowCheckout(true); setAuthMode('login')}}}>Continue to checkout <ArrowRight size={16}/></button></div></> : <div className="cart-empty"><ShoppingBag size={30}/><h3>Your bag is taking a little break</h3><p>Let’s find something lovely to bring home.</p><button onClick={() => setShowCart(false)}>Browse the collection</button></div>}</aside></div>}
+    {activeProduct && <div className="product-detail-overlay" onClick={() => setActiveProduct(null)}><div className="product-detail-stop" onClick={(e) => e.stopPropagation()}><Suspense fallback={<div className="product-details-loading">Loading product…</div>}><ProductDetails product={activeProduct} user={user} onBack={() => setActiveProduct(null)} onAddToCart={add} onBuyNow={handleBuyNow} onViewProduct={setActiveProduct} onWishlist={handleProductWishlist} wished={wishlist.includes(activeProduct.id)} /></Suspense></div></div>}
 
-    {showCheckout && user && <Checkout cart={cart} user={user} onClose={() => {setShowCheckout(false); reloadServerCart().catch(()=>{})}} onComplete={() => reloadServerCart().catch(()=>{})}/>}
-    {authMode && <AuthModal initialMode={authMode} onClose={() => setAuthMode('')}/>}
-    {showAccount && user && <AccountPanel onClose={() => setShowAccount(false)}/>}
+    {showCheckout && user && <Suspense fallback={<div role="status" className="section-loading">Loading checkout…</div>}><Checkout cart={cart} user={user} onClose={() => {setShowCheckout(false); reloadServerCart().catch(()=>{})}} onComplete={() => reloadServerCart().catch(()=>{})}/></Suspense>}
+    {authMode && <Suspense fallback={null}><AuthModal initialMode={authMode} onClose={() => setAuthMode('')}/></Suspense>}
+    {showAccount && user && <Suspense fallback={<div role="status" className="section-loading">Loading account…</div>}><AccountPanel onClose={() => setShowAccount(false)} onSignedOut={() => { setShowAccount(false); setAuthMode('login') }}/></Suspense>}
     {toast && <div className="toast"><Check size={16}/>{toast}</div>}
   </div>
 }

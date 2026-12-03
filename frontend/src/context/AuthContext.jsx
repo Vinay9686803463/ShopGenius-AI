@@ -3,6 +3,17 @@ import { AuthContext } from './authStore'
 import { api, jsonBody, normalizeCart, normalizeProduct } from '../services/api'
 
 const CART_KEY = 'shopgenius-cart'
+let currentUserRequest
+
+function getCurrentUser() {
+  if (!currentUserRequest) {
+    currentUserRequest = api('/auth/me').finally(() => {
+      currentUserRequest = null
+    })
+  }
+  return currentUserRequest
+}
+
 function guestCart() {
   try { return JSON.parse(localStorage.getItem(CART_KEY) || '[]').map((item) => ({ ...item, id: String(item.id), qty: Math.max(1, Number(item.qty) || 1) })) } catch { return [] }
 }
@@ -22,7 +33,8 @@ export function AuthProvider({ children }) {
 
   useEffect(() => {
     let alive = true
-    api('/auth/me').then(async ({ user: currentUser }) => {
+    getCurrentUser().then(async ({ user: currentUser }) => {
+      if (!currentUser) return
       if (!alive) return
       setUser(currentUser)
       const saved = guestCart()
