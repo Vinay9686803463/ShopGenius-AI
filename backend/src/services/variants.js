@@ -1,0 +1,18 @@
+export {
+  applyVariantSkus,
+  attributeCode,
+  attributeOrder,
+  attributesToObject,
+  canonicalAttributeOrder,
+  buildAttributeImageEditors,
+  findDuplicateSkus,
+  findDuplicateVariantSignatures,
+  generateVariantCombinations,
+  generateVariantSku,
+  hasExpectedPremiumHeadphoneVariants,
+  hasExpectedProductVariants,
+  isValidVariantSku,
+  mergeVariantCombinations,
+  productCode,
+  variantSignature,
+} from '../../../shared/variants.js'
