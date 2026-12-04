@@ -400,6 +400,3 @@ Backend project:
 - Root directory: `backend`
 - Serverless entry: `api/index.js`
 - Environment: all backend variables listed in `backend/.env.example`
-
-Frontend `vercel.json` proxies `/api/*` to the backend Vercel deployment. Replace `YOUR_BACKEND_VERCEL_PROJECT` with the backend project URL.
->>>>>>> d45e582 (Configure backend for Vercel serverless deployment)
