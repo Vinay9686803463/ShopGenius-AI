@@ -39,6 +39,7 @@ app.use(async (req, res, next) => {
 })
 app.get('/api/health', (req, res) => res.json({ status: 'ok', service: 'shopgenius-api' }))
 app.use('/api', api)
+app.get('/', (req, res) => res.json({ status: 'ok', message: 'ShopGenius AI API is running', service: 'shopgenius-api' }))
 app.use((req, res) => res.status(404).json({ message: 'Route not found' }))
 app.use((err, req, res, next) => {
   console.error(err.message)
