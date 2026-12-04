@@ -294,3 +294,6 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{ou
   }
 }
 
+
+/* Dedicated login page (reuses existing auth card styles) */
+.auth-page{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:24px;background:var(--paper,#F7F4EC)}
