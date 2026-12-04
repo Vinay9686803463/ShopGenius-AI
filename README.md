@@ -1,6 +1,9 @@
 # 🛍️ ShopGenius AI
 
 ### AI-Powered E-Commerce Platform | MERN Stack | Smart Shopping Experience
+
+---
+
 ## 📌 About the Project
 
 ShopGenius AI is a modern, responsive e-commerce platform built using the MERN stack (MongoDB, Express.js, React, and Node.js).
@@ -10,6 +13,8 @@ The platform provides separate experiences for customers and administrators. Cus
 Administrators can manage products, categories, inventory, orders, and customer records through a dedicated dashboard.
 
 The platform integrates Google Gemini for AI-powered shopping assistance, Cloudinary for product image management, and Razorpay for online payment processing.
+
+---
 
 ## ✨ Features
 
@@ -81,6 +86,8 @@ The platform integrates Google Gemini for AI-powered shopping assistance, Cloudi
 - MongoDB-backed application data.
 - Cloud-based product image storage.
 
+---
+
 ## 🛠️ Technologies Used
 
 ### Frontend
@@ -129,6 +136,8 @@ The platform integrates Google Gemini for AI-powered shopping assistance, Cloudi
 - Render
 - MongoDB Atlas
 
+---
+
 ## 🏗️ Project Architecture
 
 ShopGenius AI follows a frontend-backend architecture:
@@ -139,6 +148,8 @@ ShopGenius AI follows a frontend-backend architecture:
 4. **AI Integration:** Google Gemini generates shopping assistance responses using validated product catalogue information.
 5. **Image Storage:** Cloudinary manages product image uploads and storage.
 6. **Deployment:** Vercel hosts the frontend, Render hosts the backend, and MongoDB Atlas provides cloud database services.
+
+---
 
 ## 📂 Project Structure
 
@@ -175,6 +186,8 @@ ShopGenius-AI/
 │
 └── README.md
 ```
+
+---
 
 ## ⚙️ Installation and Setup
 
@@ -272,6 +285,8 @@ cd backend
 npm test
 ```
 
+---
+
 ## 🗄️ Database
 
 ShopGenius AI uses MongoDB for persistent application data.
@@ -349,9 +364,9 @@ Set `EMAIL_NOTIFICATIONS_ENABLED=true` after configuring SMTP. If SMTP is not co
 
 | Resource | Link |
 |---|---|
-| 🚀 **Live Demo** | [ShopGenius AI](https://shop-genius-ai-nu.vercel.app/) |
+| 🚀 **Live Demo** | [ShopGenius AI](https://shop-genius-ai-nu.vercel.app/login) |
 | 💻 **GitHub Repository** | [ShopGenius AI Repository](https://github.com/Vinay9686803463/ShopGenius-AI) |
-| ⚙️ **Backend API** | [ShopGenius AI API](https://shopgenius-ai-1.onrender.com/api/health) |
+| ⚙️ **Backend API** | [ShopGenius AI API](https://shop-genius-ai-bkce.vercel.app/) |
 
 ---
 
@@ -384,10 +399,6 @@ Engineering Student | Full Stack Web Developer | Tech Enthusiast
 
 ---
 
-<p align="center">
-  <b>ShopGenius AI – Good Finds, Made Simple. ✨</b>
-</p>
-=======
 ## Vercel deployment (audit-approved)
 
 Frontend project:
@@ -400,3 +411,9 @@ Backend project:
 - Root directory: `backend`
 - Serverless entry: `api/index.js`
 - Environment: all backend variables listed in `backend/.env.example`
+
+---
+  
+<p align="center">
+  <b>ShopGenius AI – Good Finds, Made Simple. ✨</b>
+</p>
