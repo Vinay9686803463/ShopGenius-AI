@@ -15,4 +15,4 @@ export {
   mergeVariantCombinations,
   productCode,
   variantSignature,
-} from '../../../shared/variants.js'
+} from '../shared/variants.js'
