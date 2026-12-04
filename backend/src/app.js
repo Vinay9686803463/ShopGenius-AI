@@ -8,6 +8,8 @@ import { connectDatabase } from './config/db.js'
 import api from './routes/api.js'
 
 const app = express()
+// Vercel runs behind a single reverse proxy hop; trust it so req.ip and rate limiting use X-Forwarded-For safely.
+app.set('trust proxy', 1)
 app.disable('x-powered-by')
 app.use(helmet())
 app.use(cors({ origin: process.env.CLIENT_URL || 'http://localhost:5173', credentials: true }))
